@@ -29,6 +29,8 @@ python3 skills/visual-design/scripts/blueprint.py import linear.app --project "/
 
 借鉴 Huashu Design 的可见初稿和事实检查分工，保留本技能的 2–3 方向、先预览确认及多平台流程。为关键参考保留实际画面，用相同真实内容比较方向，在项目内连接用户选择、问题、修改和复查。[设计证据规范](skills/visual-design/references/design-evidence.md) · [记录模板](skills/visual-design/assets/templates/design-evidence.md) · [对比与采用说明](docs/huashu-design-comparison.md)
 
+网页新建、改版及诊断可按问题查阅六个网页案例库，观察具体画面并记录适配点。组件与动效实现另按控件用途查找。[网页设计案例与实现来源](skills/visual-design/references/sources.md)
+
 Web 可用标准库工具检查宿主浏览器保存的 DOM 快照，不安装新的 Playwright/Pillow，不启动云服务或 hooks：
 
 ```bash

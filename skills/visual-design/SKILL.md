@@ -3,7 +3,7 @@ name: visual-design
 description: "设计和改进多平台 UI/UX 及视觉产物：诊断已有界面的模板感并按需九轮精修，结合需求做设计竞品分析、按用途选组件、确认方向、实现代码或原生文件并预览验收。用于 Web、移动端、原生与桌面界面、Figma、图片/视频、图表、文档、幻灯片和表格的视觉制作，也用于记住设计偏好、整理改稿及参考已授权 PPT 模板。纯后端、文件管理和不涉及呈现的数据分析不触发。"
 metadata:
   author: "Dean202305"
-  version: "1.8.1"
+  version: "1.9.0"
 ---
 
 # 视觉设计工坊
@@ -40,7 +40,7 @@ metadata:
 已有界面的去 AI 味、整体精修或改稿评审，先读 [unslop 改稿流程](references/unslop.md)，按真实画面判断改动幅度并与以下步骤衔接。只有用户提出要视频或准备分享时才生成 10 秒内的本地改稿短片。
 
 1. 读取 [工作流程](references/workflow.md)。盘点实际输入、品牌、技术栈、模板与工具能力，明确用途后按 [竞品分析](references/competitive-analysis.md) 搜索同类产品及相关任务流程。对会改变结果的未知项分批提问，继续推进不依赖答案的研究。
-2. 结合竞品发现与 [质量标准](references/quality.md)，按 [设计内核](references/design-core.md) 选择或沿用视觉蓝图，提出符合需求的设计方向，说明借鉴点、取舍和差异。新建/重设计且方向未定时展示差异；已指定方向的局部修复延续已有决定。
+2. 网页新建、改版或改版诊断，在明确用途、竞品发现与设计约束后，从 [网页设计案例库](references/sources.md#网页设计案例库) 按问题查看具体案例，记录看过的画面、可借鉴点和适配方式。结合竞品发现、案例和 [质量标准](references/quality.md)，按 [设计内核](references/design-core.md) 选择或沿用视觉蓝图。方向未定时比较方案，局部诊断或修正延续已确认的设计方向。
 3. 涉及界面时读取 [强制细节](references/interface-craft.md) 与 [组件规范](references/components.md)；有动态表现时读取 [动效规范](references/motion.md)。根据用途、平台、内容和状态决定组件，再选来源与实现。
 4. 读取下表中的相关模块，实施，完成 Impeccable 反模板检查并提供实际预览。方向探索与视觉评审按 [设计证据](references/design-evidence.md) 对照真实画面；Web 可用只读事实采集辅助检查，不能把它当成美感或合规通过。**只加载本次任务需要的技术参考与蓝图**，不要一次性阅读全部历史材料。
 5. 用户确认预览后按 [验收规范](references/review.md) 检查并修正，交付实际代码/文件、复用说明、查看入口与已验证范围。
@@ -57,7 +57,7 @@ metadata:
 | 多平台界面、原生控件、移动适配 | [平台适配](references/platforms.md) |
 | Liquid Glass、玻璃折射与降级验证 | [四层玻璃材质](references/liquid-glass.md) |
 | 查阅偏好、整理改稿记录或使用 PPT 私有参考 | [设计记忆](references/design-memory.md) |
-| 寻找合适组件、动效与页面参考 | [六站来源与采用规则](references/sources.md) |
+| 寻找网页设计案例、组件和动效 | [设计参考来源与采用规则](references/sources.md) |
 | Figma、图片/视频、图表、Word/PDF、幻灯片、表格、在线文档 | [产物实施模块](references/artifacts.md) |
 | 设计约定、组件复用与官方技术入口 | [技术与模板索引](references/resources.md) |
 | 公开版范围与来源 | [来源与公开版说明](references/provenance.md) |
