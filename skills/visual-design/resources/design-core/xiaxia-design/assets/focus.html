@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d7d3c9">
+<title>专注计时器</title>
+<style>
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:linear-gradient(128deg,#f6f3eb 2%,#dfdbcf 48%,#bdb9ad 100%);color:#23231f;font-family:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;user-select:none;-webkit-user-select:none}
+main{width:min(87vw,146svh,1190px);container-type:inline-size;position:relative;margin:7vh auto 10vh}
+.case{position:relative;width:100%;height:55cqw;background:linear-gradient(145deg,#f6f4ed 0%,#eae8dd 69%,#dedcd2);border-radius:5.2cqw;box-shadow:inset .16cqw .21cqw .19cqw #fff,inset -.18cqw -.16cqw .2cqw #a8a69b,0 .35cqw 0 #cac8bc,0 1.3cqw 0 -.12cqw #b5b3a7,0 1.6cqw .2cqw -.18cqw #989687,0 2cqw 1cqw -.5cqw #30281975,1.85cqw 3.7cqw 4.1cqw -.7cqw #443b2b52,3.6cqw 6cqw 6cqw -1cqw #31271224}
+#grain{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;opacity:.065;mix-blend-mode:multiply}
+header{position:absolute;top:5.2cqw;left:5.7cqw;width:39.9cqw;display:flex;align-items:center;gap:1.18cqw}
+.logo{width:4cqw;flex-shrink:0}
+h1{font-size:2.47cqw;letter-spacing:-.06cqw;line-height:1.1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:750}
+.sku{margin-left:auto;border:1px solid #43433d;border-radius:.37cqw;padding:.35cqw .56cqw;font:600 1.28cqw/1 "Helvetica Neue",Arial;white-space:nowrap;letter-spacing:.05cqw}
+.screen{position:absolute;top:13cqw;left:5.4cqw;width:40.6cqw;height:23.1cqw;border-radius:2.25cqw;background:#1a1916;box-shadow:0 -.23cqw .22cqw #757164,0 .28cqw .2cqw #fff,inset 0 0 0 .38cqw #1c1c1a,inset 0 0 0 .51cqw #4b4944;overflow:hidden;color:#ff5727}
+.screen:before,.screen:after{content:"";position:absolute;inset:.56cqw;border-radius:1.78cqw;pointer-events:none}
+.screen:before{background:radial-gradient(ellipse at 44% 50%,#351f15,#211f1c 72%);box-shadow:inset 0 .56cqw 1cqw #090800bd,inset 0 0 .1cqw #6c62504d}
+.screen:after{background:linear-gradient(130deg,#ffffff14,transparent 54%);box-shadow:inset .05cqw .14cqw .07cqw #ffffff2b}
+.readout{position:absolute;top:5.25cqw;left:3.65cqw;width:33.3cqw;overflow:visible;filter:drop-shadow(0 0 .48cqw #ff441a4f)}
+.screen-top{position:absolute;left:3.5cqw;right:3.5cqw;top:2.17cqw;display:flex;align-items:center;font-size:1.16cqw;line-height:1.4;letter-spacing:.15cqw;font-weight:600}
+.screen-top b{margin-left:auto;letter-spacing:.13cqw;font:500 1.08cqw/1.35 monospace}
+#lamp{height:.77cqw;aspect-ratio:1;border-radius:50%;margin-right:.7cqw;background:currentColor;box-shadow:0 0 .85cqw #ff4a19}
+#strip{position:absolute;bottom:2.4cqw;left:3.55cqw;right:3.55cqw;height:.72cqw;display:flex;gap:.34cqw}
+#strip i{background:#ff4c1e;flex:1;border-radius:.07cqw;box-shadow:0 0 .4cqw #ff4a192e}
+#strip i.off{opacity:.17}
+.buttons{position:absolute;left:5.55cqw;top:40.15cqw;width:40.36cqw;display:grid;grid-template-columns:1fr 1fr 2.12fr;gap:1.27cqw}
+button{appearance:none;-webkit-appearance:none;cursor:pointer;position:relative;background:linear-gradient(153deg,#faf9f2,#e0ded4);border:0;padding:0;height:7.44cqw;color:#21211f;border-radius:1.5cqw;box-shadow:inset .1cqw .18cqw .2cqw #fff,inset -.13cqw -.13cqw .15cqw #c2c1b5,0 .52cqw 0 #b9b7ab,0 .8cqw .19cqw #736e5f,0 .39cqw 0 .46cqw #302f28,0 .64cqw .25cqw .38cqw #fff,.4cqw .9cqw .81cqw #544b367a;transition:transform .09s,filter .1s;display:flex;align-items:center;justify-content:center;gap:.7cqw;line-height:1.2;font-size:1.65cqw;font-weight:650;font-family:inherit;touch-action:manipulation}
+button svg{width:2.12cqw;height:2.12cqw}
+button:active{transform:translateY(.42cqw);filter:brightness(.91)}
+button:focus-visible,#dial:focus-visible{outline:.32cqw solid #267191;outline-offset:.96cqw}
+#reset,#demo{flex-direction:column;gap:.31cqw;font-size:1.23cqw}
+#demo b{font-weight:700;font-size:2.06cqw;line-height:1}
+#play{background:linear-gradient(155deg,#ff6a34,#f5430b 78%);box-shadow:inset .13cqw .2cqw .21cqw #ffa476,inset -.13cqw -.15cqw .21cqw #d3390b,0 .52cqw 0 #c3380d,0 .8cqw .13cqw #812f13,0 .39cqw 0 .46cqw #302f28,0 .64cqw .25cqw .38cqw #fff,.4cqw .9cqw .81cqw #544b367a}
+.wheel{position:absolute;left:49.3cqw;top:3.5cqw;width:47.8cqw;aspect-ratio:1;container-type:inline-size}
+#marks{height:100%;width:100%;overflow:visible;display:block;pointer-events:none}
+#dial{position:absolute;inset:17%;border-radius:50%;background:linear-gradient(150deg,#7a796f -7%,#11110f 24%,#080806);box-shadow:0 0 0 .52cqw #1e1e1c,0 -.48cqw .42cqw .34cqw #9c9a92,0 .65cqw .5cqw .31cqw #fffcf1,1.1cqw 2.5cqw 2.8cqw #16130da8,2cqw 4.4cqw 5.1cqw #27221770,4cqw 7cqw 8cqw #2722172e;cursor:grab;touch-action:none}
+#dial:active{cursor:grabbing}
+.sides{position:absolute;inset:.7%;border-radius:50%;background:linear-gradient(132deg,#ffffff22,#0000 38%,#0009 76%),repeating-conic-gradient(#171715 0deg,#484843 .9deg,#161615 1.9deg,#080807 2.5deg)}
+.face{position:absolute;inset:2.6% 4% 7% 4%;border-radius:50%;background:radial-gradient(ellipse at 16% 5%,#444440,#282925 50%,#161712 100%);box-shadow:inset .25cqw .45cqw .43cqw #74756f,inset -.31cqw -.32cqw .33cqw #10100f,0 .44cqw 1cqw #000}
+.face:before{content:"";position:absolute;inset:2.5%;border-radius:50%;background:repeating-radial-gradient(circle closest-side,#96979110 0 .12cqw,#0002 .16cqw .26cqw,#0000 .3cqw .68cqw)}
+.face:after{content:"";position:absolute;inset:6%;border-radius:50%;box-shadow:0 -.18cqw .3cqw #171815,0 .14cqw .15cqw #adaba843;pointer-events:none}
+#rotor{position:absolute;inset:0;border-radius:50%}
+.pointer{position:absolute;z-index:1;top:1%;height:19.5%;left:48.3%;width:3.4%;background:linear-gradient(to right,#fa4511,#ff7840 54%,#fb4715);border-radius:.44cqw;box-shadow:0 0 0 .28cqw #12110e,0 .31cqw .22cqw #ffffff4d}
+.dimple{position:absolute;width:26%;aspect-ratio:1;left:37%;top:60%;border-radius:50%;background:radial-gradient(ellipse at 72% 83%,#474843,#292a26 59%,#10100f 91%);box-shadow:inset 1.1cqw 1.2cqw 2cqw #10100fba,.12cqw .29cqw .26cqw #74746b,-.13cqw -.13cqw .14cqw #10100e}
+.hint{position:absolute;bottom:2.9%;width:100%;display:grid;place-items:center;gap:.79cqw;pointer-events:none;font-weight:600;font-size:2.65cqw;letter-spacing:.24cqw;color:#484841}
+.hint b{font:700 2.42cqw/1 Arial;letter-spacing:.45cqw}
+@media(max-aspect-ratio: 9/10){
+ main{width:min(91vw,49svh);margin:4svh auto 6svh}
+ .case{height:176cqw;border-radius:8cqw}
+ header{top:6.6cqw;left:8cqw;width:84cqw;gap:2.5cqw}.logo{width:7.4cqw}h1{font-size:4.92cqw}.sku{font-size:2.55cqw;padding:.7cqw .89cqw;border-radius:.85cqw}
+ .screen{transform-origin:top left;transform:scale(2.08);left:7.8cqw;top:19cqw}
+ .wheel{width:80cqw;left:10cqw;top:69.3cqw}
+ .buttons{transform-origin:top left;transform:scale(2.05);left:8.6cqw;top:152cqw}
+ .readout{filter:none}
+ .hint{bottom:2.5%;font-size:3.4cqw}
+ .screen-top{font-size:1.42cqw;top:1.94cqw}.screen-top b{font-size:1.25cqw}
+ #reset,#demo{font-size:1.51cqw}#play{font-size:1.9cqw}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="case">
+<canvas aria-hidden="true" id="grain"></canvas>
+<header><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ff4d1a"/><path fill="#20201e" d="M20 0a20 20 0 0 1 20 20H20zM0 20h20v20H0zm20 20 20-20v20z"/></svg><h1>__TITLE__</h1><span class="sku">FT 01</span></header>
+<div class="screen">
+ <div class="screen-top"><i id="lamp"></i><span id="status" role="status">待机</span><b>MIN &nbsp; SEC</b></div>
+ <svg class="readout" id="display" viewBox="0 0 336 122" role="img" aria-label="25 分 00 秒"></svg>
+ <div id="strip" aria-hidden="true"></div>
+</div>
+<div class="wheel">
+ <svg id="marks" viewBox="0 0 500 500" aria-hidden="true"></svg>
+ <div id="dial" role="slider" aria-label="旋转调节分钟" aria-valuemin="0" aria-valuemax="60" aria-valuenow="25" tabindex="0">
+   <div class="sides"></div><div class="face"><div id="rotor"><i class="pointer"></i><i class="dimple"></i></div></div>
+ </div>
+ <div class="hint"><b>MIN</b>旋转调时</div>
+</div>
+<div class="buttons">
+ <button id="reset" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 10a8 8 0 1 1 1.1 7M4 4v6h6" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>归零</button>
+ <button id="demo" type="button"><b>5s</b>演示</button>
+ <button id="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="icon" fill="currentColor" d="M5 2L22 12L5 22Z"/></svg><span>开始</span></button>
+</div>
+</div>
+</main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),dial=$('dial'),play=$('play'),digits=[]
+document.title=document.querySelector('h1').textContent
+// 哑光外壳上的细颗粒用固定种子生成，刷新时质感不变。
+const grain=$('grain'),paint=grain.getContext('2d')
+grain.width=1280;grain.height=860
+const noise=paint.createImageData(grain.width,grain.height)
+let seed=9787
+for(let j=3;j<noise.data.length;j+=4){seed=Math.imul(seed,1664525)+1013904223|0;noise.data[j]=seed>>>24}
+paint.putImageData(noise,0,0)
+// 刻度和数字分开画，保证各角度下字的方向始终朝上。
+const polar=(i,r)=>[250+r*Math.sin((i-30)*Math.PI/36),250-r*Math.cos((i-30)*Math.PI/36)]
+let ticks=''
+for(let i=0;i<=60;i++){
+ const [x,y]=polar(i,201),[u,v]=polar(i,i%5?189:180),[a,b]=polar(i,226)
+ ticks+='<path d="M'+x+' '+y+'L'+u+' '+v+'" stroke-width="'+(i%5?2.5:4.7)+'"/>'
+ if(i%5===0)ticks+='<text x="'+a+'" y="'+(b+7.5)+'" fill="#262622" stroke="none" font-size="23" font-weight="600" text-anchor="middle">'+i+'</text>'
+}
+$('marks').innerHTML='<g stroke="#35352e">'+ticks+'</g><path id="arc" fill="none" stroke="#f34b18" stroke-width="7.5" stroke-linecap="round"/>'
+// 七段数码管，暗段保留微弱的反光。
+const segments=['6,0 58,0 64,6 57,13 8,13 1,6','59,15 66,8 72,14 72,52 66,58 59,52','59,70 66,64 72,70 72,108 66,114 59,107','8,109 57,109 64,116 58,122 6,122 1,116','-7,70 -1,64 6,70 6,107 -1,114 -7,108','-7,14 -1,8 6,15 6,52 -1,58 -7,52','7,55 58,55 64,61 58,67 7,67 1,61']
+const masks=[63,6,91,79,102,109,125,7,127,111]
+$('display').innerHTML=[7,91,194,278].map(x=>'<g transform="translate('+x+' 0) scale(.81 1)">'+segments.map(s=>'<polygon points="'+s+'"/>').join('')+'</g>').join('')+'<g id="colon" fill="#ff5727"><circle cx="166" cy="40" r="6.4"/><circle cx="166" cy="82" r="6.4"/></g>'
+for(const g of document.querySelectorAll('.readout>g:not(#colon)'))digits.push([...g.children])
+$('strip').innerHTML='<i></i>'.repeat(30)
+const bars=[...$('strip').children],clamp=n=>Math.max(0,Math.min(60,Math.round(n)))
+let minutes=25,base=minutes*60000,left=base,running=false,testing=false,end=0,done=false,paused=false
+let angle=25,goal=angle,lastFrame=0,raf=0,cache='',audio,drag=null
+const dent=document.querySelector('.dimple')
+const calm=matchMedia('(prefers-reduced-motion: reduce)')
+function tone(hz,duration=.027,strength=.026,delay=0){
+ if(!audio)return
+ const at=audio.currentTime+delay,voice=audio.createOscillator(),g=audio.createGain()
+ voice.frequency.value=hz;voice.connect(g);g.connect(audio.destination)
+ g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(strength,at+.003);g.gain.exponentialRampToValueAtTime(.0001,at+duration)
+ voice.start(at);voice.stop(at+duration+.01)
+}
+function sound(){
+ try{audio??=new AudioContext();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}
+}
+function schedule(){if(!raf)raf=requestAnimationFrame(draw)}
+function draw(t){
+ raf=0
+ if(running){
+  left=Math.max(0,end-Date.now())
+  if(!left){running=false;done=true;tone(698,.48,.075);tone(1047,.62,.07,.18)}
+ }
+ const progress=base?left/base:0,seconds=Math.ceil(left/1000),mm=Math.floor(seconds/60),ss=seconds%60
+ goal=minutes*progress
+ const dt=Math.min(64,t-lastFrame||17);lastFrame=t
+ angle+= (goal-angle)*(calm.matches?1:1-Math.exp(-dt/(drag?28:82)))
+ if(Math.abs(goal-angle)<.002)angle=goal
+ $('rotor').style.transform='rotate('+((angle-30)*5)+'deg)'
+ dent.style.transform='rotate('+((30-angle)*5)+'deg)'
+ $('arc').setAttribute('d',angle>.01?'M'+polar(0,174).join(' ')+' A174 174 0 '+(angle>36?1:0)+' 1 '+polar(angle,174).join(' '):'')
+ const state=done?'已完成':paused?'已暂停':testing?'演示中':running?'专注中':left?'待机':'已归零'
+ const label=state+seconds+':'+Math.round(progress*30)
+ if(label!==cache){
+  cache=label
+  const value=String(mm).padStart(2,'0')+String(ss).padStart(2,'0')
+  digits.forEach((group,k)=>group.forEach((p,i)=>p.setAttribute('fill',masks[value[k]]&(1<<i)?'#ff5b29':'#48271b')))
+  bars.forEach((b,i)=>b.classList.toggle('off',i>=Math.round(progress*30)))
+  $('status').textContent=state
+  $('display').setAttribute('aria-label',mm+' 分 '+ss+' 秒')
+  $('icon').setAttribute('d',running?'M4 3h6v18H4zM14 3h6v18h-6z':'M5 2L22 12L5 22Z')
+  play.lastElementChild.textContent=running?'暂停':paused?'继续':'开始'
+  dial.setAttribute('aria-valuenow',Math.round(goal))
+ }
+ $('colon').style.opacity=running&&left%1000<430?'.24':'1'
+ if(running||angle!==goal)schedule()
+}
+function adjust(n){
+ const m=clamp(n)
+ if(m!==minutes)tone(m%5?850:1250)
+ running=testing=paused=done=false;minutes=goal=m;base=left=m*60000;schedule()
+}
+function start(){end=Date.now()+left;running=true;paused=done=false;schedule()}
+play.onclick=()=>{
+ sound();tone(530)
+ if(running){left=Math.max(0,end-Date.now());running=false;paused=left>0;done=!left;schedule()}
+ else{if(!left)adjust(minutes||25);start()}
+}
+$('reset').onclick=()=>{sound();adjust(0)}
+$('demo').onclick=()=>{sound();tone(950);testing=true;minutes=minutes||25;base=left=5000;start()}
+function radians(e){
+ const box=dial.getBoundingClientRect()
+ return Math.atan2(e.clientX-box.left-box.width/2,box.top+box.height/2-e.clientY)
+}
+dial.onpointerdown=e=>{
+ if(e.button!==0||drag)return
+ sound();dial.setPointerCapture(e.pointerId)
+ const b=dial.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2
+ drag={id:e.pointerId,a:radians(e),y:e.clientY,v:goal,fine:Math.hypot(x,y)<b.width*.21,unit:b.width/72}
+}
+dial.onpointermove=e=>{
+ if(!drag||e.pointerId!==drag.id)return
+ const a=radians(e),delta=a-drag.a
+ drag.v=Math.min(60,Math.max(0,drag.v+(drag.fine?(drag.y-e.clientY)/drag.unit:Math.atan2(Math.sin(delta),Math.cos(delta))*36/Math.PI)))
+ drag.a=a;drag.y=e.clientY
+ if(clamp(drag.v)!==Math.round(goal))adjust(drag.v)
+}
+dial.onlostpointercapture=()=>{drag=null}
+dial.onkeydown=e=>{
+ const changes={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:5,PageDown:-5,Home:-60,End:60}
+ if(Object.hasOwn(changes,e.key)){e.preventDefault();sound();adjust(goal+changes[e.key])}
+}
+dial.addEventListener('wheel',e=>{if(e.deltaY){e.preventDefault();adjust(goal-Math.sign(e.deltaY))}},{passive:false})
+schedule()
+</script>
+</body>
+</html>

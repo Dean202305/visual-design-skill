@@ -1,0 +1,1757 @@
+<!doctype html>
+<html lang="zh-CN" data-xx-bg="warm" style="--xx-bg:#F4F2EA" data-xx-instrument="1">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>液态玻璃管进度条 · 一条进度条的 10 种等法</title>
+  <style>
+/* 夏夏的AI灵感 · 第 27 期《一条进度条的 10 种等法》离线交互样式（100dvh 一屏自适应） */
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #f4f3ef;
+  --fg: #181a20;
+  --muted: #5d6472;
+  --panel: #ffffff;
+  --line: rgba(24, 26, 32, 0.12);
+  --accent: #181a20;
+  --accent-fg: #ffffff;
+  --btn-bg: #f1f3f7;
+  --btn-fg: #181a20;
+  --range-accent: #181a20;
+}
+
+body.theme-dark {
+  --bg: #0a0c12;
+  --fg: #f3f6ff;
+  --muted: #98a4be;
+  --panel: #141824;
+  --line: rgba(255, 255, 255, 0.14);
+  --accent: #f3f6ff;
+  --accent-fg: #0a0c12;
+  --btn-bg: rgba(255, 255, 255, 0.08);
+  --btn-fg: #f3f6ff;
+  --range-accent: #4ae3ff;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  width: min(100%, 1080px);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 14px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+header .sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+  max-height: calc(100dvh - 148px);
+  aspect-ratio: 4 / 3;
+  margin: 0 auto;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.12);
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage:focus-visible {
+  outline: 2px solid var(--range-accent);
+  outline-offset: 2px;
+}
+
+#progressCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+fieldset#panel {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin: 0 auto;
+  padding: 9px 12px;
+  width: 100%;
+  max-width: 960px;
+  background: var(--panel);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+fieldset#panel:disabled {
+  opacity: 0.6;
+}
+
+#timeline,
+#actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 320px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+#timeline[hidden],
+#actions[hidden] {
+  display: none;
+}
+
+button {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.12s ease, background 0.15s ease;
+  white-space: nowrap;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+button:active {
+  transform: scale(0.96);
+}
+
+button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: transparent;
+}
+
+input[type="range"] {
+  flex: 1 1 140px;
+  min-width: 90px;
+  accent-color: var(--range-accent);
+  cursor: pointer;
+}
+
+output#readout {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  min-width: 78px;
+  text-align: right;
+}
+
+p#status {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 960px;
+  font-size: 12px;
+  color: var(--muted);
+  min-height: 1.4em;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  main {
+    padding: 10px 10px 12px;
+    gap: 8px;
+  }
+  header h1 {
+    font-size: 16px;
+  }
+  fieldset#panel {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  button {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+  output#readout {
+    min-width: 64px;
+  }
+}
+
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23F4F3EE' stroke='%23245E7A' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23C44936'/%3E%3C/svg%3E">
+<style>
+/* 夏夏的AI灵感 · 一屏自适应嵌入层（仅在 ?embed=1 时激活） */
+html.xiaxia-embed,
+html.xiaxia-embed body {
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow-x: hidden !important;
+}
+html.xiaxia-embed:not(.xiaxia-tall),
+html.xiaxia-embed:not(.xiaxia-tall) body {
+  overflow-y: hidden !important;
+}
+html.xiaxia-embed main {
+  width: min(100%, 1080px) !important;
+  max-width: 100% !important;
+  min-height: 100dvh !important;
+  margin: 0 auto !important;
+  padding: 8px 12px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  gap: 7px !important;
+  box-sizing: border-box !important;
+}
+html.xiaxia-embed:not(.xiaxia-tall) main {
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+}
+html.xiaxia-embed.xiaxia-tall main {
+  height: auto !important;
+  max-height: none !important;
+  justify-content: flex-start !important;
+  padding-bottom: 40px !important;
+}
+html.xiaxia-embed main > header,
+html.xiaxia-embed main > h1 {
+  display: none !important;
+}
+/* 彻底去除组件外层的紫/蓝/灰/黑嵌套画框、圆角阴影与自动聚焦轮廓，并锁定全站三色统一展示底色 */
+html.xiaxia-embed[data-xx-bg],
+html.xiaxia-embed[data-xx-bg] body,
+html.xiaxia-embed[data-xx-bg] body.ice,
+html.xiaxia-embed[data-xx-bg] body.ice figure,
+html.xiaxia-embed[data-xx-bg] main > figure,
+html.xiaxia-embed[data-xx-bg] main > #stage,
+html.xiaxia-embed[data-xx-bg] main > .stage,
+html.xiaxia-embed[data-xx-bg] #stageCanvas,
+html.xiaxia-embed[data-xx-bg] .motion-scene,
+html.xiaxia-embed[data-xx-bg] .scene-toggle,
+html.xiaxia-embed[data-xx-bg] .scene-chart {
+  background: var(--xx-bg) !important;
+  background-color: var(--xx-bg) !important;
+  background-image: none !important;
+}
+html.xiaxia-embed[data-xx-bg] main > figure > svg {
+  background: transparent !important;
+}
+/* 16-geo-pager 宽幅深紫胶囊条：外底统一暖纸白，主体呈现利落圆角胶囊 */
+html.xiaxia-embed[data-xx-pill-stage="1"] #stage > canvas {
+  border-radius: 14px !important;
+}
+html.xiaxia-embed main > figure,
+html.xiaxia-embed main > #stage,
+html.xiaxia-embed main > .stage,
+html.xiaxia-embed main > canvas#picture,
+html.xiaxia-embed main > .demo,
+html.xiaxia-embed .stage canvas,
+html.xiaxia-embed #stage canvas,
+html.xiaxia-embed .stage-card,
+html.xiaxia-embed .rm-shell {
+  border: none !important;
+  outline: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html.xiaxia-embed .rm-shell {
+  background: transparent !important;
+}
+html.xiaxia-embed #stage:has(> #stageCanvas) {
+  background: transparent !important;
+}
+html.xiaxia-embed canvas:focus,
+html.xiaxia-embed svg:focus,
+html.xiaxia-embed .stage:focus,
+html.xiaxia-embed #stage:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+/* 剧场与卡片仅展示纯可操作 UI，隐藏切回视频原动作的冗余按钮与多余离线说明段落 */
+html.xiaxia-embed #mode,
+html.xiaxia-embed #timeline,
+html.xiaxia-embed #demo {
+  display: none !important;
+}
+html.xiaxia-embed main > footer > p:nth-of-type(n+2) {
+  display: none !important;
+}
+html.xiaxia-embed main > #stage,
+html.xiaxia-embed main > .stage,
+html.xiaxia-embed main > figure {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  margin: 0 auto !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+}
+html.xiaxia-embed main > figure {
+  width: 100% !important;
+  padding: 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html.xiaxia-embed main > figure > svg {
+  max-width: 100% !important;
+  max-height: 100% !important;
+  width: auto !important;
+  height: auto !important;
+}
+html.xiaxia-embed main > canvas#picture {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 auto !important;
+  object-fit: contain !important;
+}
+html.xiaxia-embed main > #stage > canvas,
+html.xiaxia-embed main > .stage > canvas {
+  max-width: 100% !important;
+  max-height: 100% !important;
+}
+html.xiaxia-embed main > footer,
+html.xiaxia-embed main > fieldset,
+html.xiaxia-embed main > #chapters,
+html.xiaxia-embed main > #status,
+html.xiaxia-embed main > #help,
+html.xiaxia-embed main > #feedback,
+html.xiaxia-embed main > p {
+  flex: 0 0 auto !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+html.xiaxia-embed main > #status,
+html.xiaxia-embed main > #help,
+html.xiaxia-embed main > #feedback,
+html.xiaxia-embed main > p {
+  font-size: 12.5px !important;
+  line-height: 1.4 !important;
+}
+html.xiaxia-embed main > footer,
+html.xiaxia-embed main > fieldset {
+  gap: 6px !important;
+}
+html.xiaxia-embed main > .demo {
+  flex: 0 1 auto !important;
+  margin: 0 auto !important;
+  width: 100% !important;
+}
+/* 高优先级锁死等比舞台尺寸，绝不允许 flex 拉伸扭曲画布长宽比 */
+html.xiaxia-embed main > .xiaxia-fit-box,
+html.xiaxia-embed main > #stage.xiaxia-fit-box,
+html.xiaxia-embed main > .stage.xiaxia-fit-box,
+html.xiaxia-embed main > canvas#picture.xiaxia-fit-box,
+html.xiaxia-embed main > canvas.xiaxia-fit-box {
+  width: var(--xx-fit-w) !important;
+  height: var(--xx-fit-h) !important;
+  max-width: var(--xx-fit-w) !important;
+  max-height: var(--xx-fit-h) !important;
+  flex: 0 0 auto !important;
+  align-self: center !important;
+  margin: auto !important;
+}
+html.xiaxia-embed main {
+  justify-content: center !important;
+}
+/* 卡片悬停预览模式（?embed=1&card=1）：隐藏底部控制栏，把 100% 空间留给动效本身 */
+html.xiaxia-card,
+html.xiaxia-card body {
+  overflow: hidden !important;
+}
+html.xiaxia-card main {
+  padding: 0 !important;
+  gap: 0 !important;
+  justify-content: center !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+}
+html.xiaxia-card main > figure {
+  padding: 8px !important;
+}
+html.xiaxia-card main > .demo {
+  flex: 1 1 0 !important;
+  height: 100% !important;
+  min-height: 100% !important;
+}
+html.xiaxia-card main > .demo > #effect,
+html.xiaxia-card main > .demo .motion-scene {
+  min-height: 100% !important;
+  height: 100% !important;
+}
+html.xiaxia-card main > footer,
+html.xiaxia-card main > fieldset,
+html.xiaxia-card main > #chapters,
+html.xiaxia-card main > #status,
+html.xiaxia-card main > #help,
+html.xiaxia-card main > #feedback,
+html.xiaxia-card main > p,
+html.xiaxia-card main > nav,
+html.xiaxia-card main > .controls,
+html.xiaxia-card main > .toolbar,
+html.xiaxia-card main > .note,
+html.xiaxia-card main > form {
+  display: none !important;
+}
+/* 四种微型菜单的展开区域与待机状态。 */
+html.xiaxia-embed #effect:is([data-scene^="rm01-"],[data-scene="radial-menu"]) {
+  background:radial-gradient(circle,#d4c8ad99 .85px,transparent 1.3px) center / 17px 17px!important;
+  border-radius:18px;isolation:isolate;
+}
+html.xiaxia-embed :is(.rm-fa-plus,.xfb-plus){
+ background:radial-gradient(ellipse at 35% 15%,#f18555 0%,#cb5235 53%,#973121 100%)!important;
+ color:#fffaf0!important;
+ box-shadow:inset 0 2px 1px #fff6,inset 0 -2px 3px #60190745,0 5px 8px #92432d35,0 0 0 5px #fff7!important;
+ transition:box-shadow .2s ease;
+}
+html.xiaxia-embed :is(.rm-fa-plus,.xfb-plus):hover{
+ box-shadow:inset 0 2px 1px #fff8,0 10px 15px #9d351c40,0 0 0 8px #d271442a!important;
+}
+html.xiaxia-embed .rm-sc :is(.rm-sc-layer-card,.rm-sc-deck-card,.rm-sc-expand-card,.rm-sc-direction-card){box-shadow:0 11px 18px -10px #523f2852,0 1px 3px #36230929}
+html.xiaxia-embed #effect[data-scene^="rm17-"] .rm-sc-mark{box-shadow:0 5px 10px #5b2c1929}
+/* 试玩时去掉旧教程、保留操作行；提示词和许可由详情页与离线包承载。 */
+html.xiaxia-embed main:has(> .demo) > :is(p,footer){display:none!important}
+html.xiaxia-embed main:has(> .demo) > .demo{flex:1 1 auto!important;width:100%!important;min-height:0!important;height:100%!important}
+html.xiaxia-embed .demo #effect,html.xiaxia-embed .demo .motion-scene{height:100%!important;min-height:0!important}
+html.xiaxia-embed :is(canvas,button,a,input,[tabindex]):focus-visible{outline:3px solid #229eee!important;outline-offset:2px!important}
+html.xiaxia-embed[data-xx-instrument] .stage canvas{border-radius:15px!important}
+html.xiaxia-embed[data-xx-instrument] #panel{margin:0 auto!important;max-width:100%!important;min-width:0!important;flex-wrap:wrap!important;padding:6px!important;border-radius:12px!important}
+html.xiaxia-embed[data-xx-instrument] #actions:not([hidden]){display:flex;gap:4px!important;flex-wrap:wrap}
+html.xiaxia-embed #panel button:not([hidden]){min-height:30px}
+@media(max-width:480px){
+ html.xiaxia-embed[data-xx-instrument] #panel button{font-size:11px!important;padding:4px 7px!important}
+ html.xiaxia-embed[data-xx-instrument] #status{font-size:11px!important}
+ html.xiaxia-embed:not(.xiaxia-card) main > fieldset{min-width:0!important}
+}
+@media (max-width: 640px) {
+  html.xiaxia-embed:not(.xiaxia-card) main {
+    padding: 6px 8px !important;
+    gap: 5px !important;
+  }
+}
+
+</style>
+<style>
+
+    html.xiaxia-embed:not(.xiaxia-card) main{gap:clamp(6px,1.5vh,16px)!important;justify-content:center!important}
+    html.xiaxia-embed:not(.xiaxia-card) main>.stage.xiaxia-fit-box{margin:0 auto!important;border-radius:18px!important;background:transparent!important}
+    html.xiaxia-embed:not(.xiaxia-card) main>.stage canvas{border-radius:16px!important;touch-action:none;-webkit-touch-callout:none}
+    html.xiaxia-embed:not(.xiaxia-card) main>#panel{justify-content:center!important;width:fit-content!important;max-width:100%!important;margin:0 auto!important;padding:6px!important;gap:6px!important;border-radius:19px!important;background:#ffffffe8!important;box-shadow:0 8px 21px -14px #0b142f50;border:1px solid #2328301f!important}
+    html.xiaxia-embed:not(.xiaxia-card) main>#panel #actions:not([hidden]){justify-content:center!important;gap:6px!important}
+    html.xiaxia-embed:not(.xiaxia-card) main>#panel button{min-height:40px!important;padding:5px 12px!important;border-radius:13px!important;background:#e9ebef!important;color:#212635!important;border:0!important;font:600 13px system-ui!important;white-space:nowrap;touch-action:manipulation}
+    html.xiaxia-embed:not(.xiaxia-card) main>#panel [data-act]:first-of-type,html.xiaxia-embed:not(.xiaxia-card) main>#panel #sound[aria-pressed=true]{color:white!important;background:#232939!important}
+    html.xiaxia-embed:not(.xiaxia-card) body.theme-dark main>#panel{background:#202328ef!important;border-color:#ffffff22!important}
+    html.xiaxia-embed:not(.xiaxia-card) body.theme-dark main>#panel button{color:#f9f9fc!important;background:#393e48!important}
+    html.xiaxia-embed:not(.xiaxia-card) body.theme-dark main>#panel :is([data-act]:first-of-type,#sound[aria-pressed=true]){color:#1a1e27!important;background:#ffdfae!important}
+    html.xiaxia-embed:not(.xiaxia-card) main>#panel #imeInput{min-height:40px!important;border-radius:12px!important;font-size:16px!important}
+    html.xiaxia-embed:not(.xiaxia-card) main>#status{width:min(100%,660px)!important;min-height:2.8em!important;text-align:center!important;color:#464b55!important;font-size:13px!important;text-wrap:balance}
+    html.xiaxia-embed:not(.xiaxia-card) body.theme-dark main>#status{color:#d8dbe3!important}
+    html.xiaxia-embed:not(.xiaxia-card) main>#panel #actions:not([hidden]){flex:0 1 auto!important}
+    html.xiaxia-embed:not(.xiaxia-card) main>#panel #imeInput{max-width:310px!important;flex-basis:246px!important}
+    html.xiaxia-embed:not(.xiaxia-card) main>#panel:has(#imeInput){width:min(750px,100%)!important}
+    html.xiaxia-embed:not(.xiaxia-card) main>#panel #actions:has(#imeInput):not([hidden]){flex:1 1 420px!important}
+    html.xiaxia-embed:not(.xiaxia-card) main>#panel:has(#imeInput) #imeInput{font-size:14px!important}
+    @media(max-width:520px){html.xiaxia-embed:not(.xiaxia-card) main>#panel button{padding:4px 8px!important;min-height:43px!important;font-size:12px!important}html.xiaxia-embed:not(.xiaxia-card) main>#panel #imeInput{flex:1 0 100%!important;max-width:100%!important}}
+    @media(max-height:440px){html.xiaxia-embed:not(.xiaxia-card) main>#status{display:none!important}html.xiaxia-embed:not(.xiaxia-card) main>#panel button{min-height:31px!important;font-size:12px!important}}
+    @media(prefers-reduced-motion:no-preference){
+      #panel button{transition:transform .16s ease,filter .16s ease}
+      #panel button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+      #panel button:active{transform:translateY(1px) scale(.97)}
+    }
+    
+</style>
+</head>
+<body class="theme-light">
+  <main>
+    <header>
+      <h1>液态玻璃管进度条</h1>
+      <span class="sub">VibeCoding · 一条进度条的 10 种等法 · 离线交互源码包</span>
+    </header>
+    <div class="stage" id="stageWrap" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-orientation="horizontal" aria-label="液态玻璃管进度条交互舞台">
+      <canvas id="progressCanvas" width="1440" height="1080"></canvas>
+    </div>
+    <fieldset id="panel" disabled aria-label="预览与操作">
+      <button id="mode" type="button" aria-pressed="false">自己操作</button>
+      <div id="timeline">
+        <button id="play" type="button">播放</button>
+        <button id="restart" type="button">从头播放</button>
+        <input type="range" id="time" aria-label="演示时间" />
+        <output id="readout"></output>
+      </div>
+      <div id="actions" hidden>
+        <button type="button" data-act="charge">充满</button>
+        <button type="button" data-act="step">+20%</button>
+        <button type="button" data-act="reset">归零</button>
+      </div>
+      <button id="sound" type="button" aria-pressed="false">开启声音</button>
+    </fieldset>
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
+  <script data-name="settings.js">
+window.EFFECT_SETTINGS = {
+  "speed": 1,
+  "hint": "左右拖动液面观察双层正弦浪花、上升气泡与台面水纹焦散，拖满 100% 弹起泄压针并飞溅水珠。"
+};
+
+</script>
+  <script data-name="sound.js">
+// 夏夏的AI灵感 · 第 27 期《一条进度条的 10 种等法》纯 Web Audio 离线材质微拟音引擎（零外部音频版权依赖）
+// 依据 10 种实体材质分别合成“推进过程微拟音 + 100% 满格高潮音效”，声像随当前进度 p 从左向右自然平移。
+(() => {
+  function createNoiseBuffer(ctx, durSec) {
+    const len = Math.max(1, Math.floor(ctx.sampleRate * durSec));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    let seed = 20261210;
+    for (let i = 0; i < len; i++) {
+      seed = (seed * 16807) % 2147483647;
+      data[i] = ((seed - 1) / 2147483646) * 2 - 1;
+    }
+    return buf;
+  }
+
+  window.ProgressAudio = {
+    create() {
+      let ctx = null;
+      let noiseBuf = null;
+      let enabled = false;
+      let lastStepMs = 0;
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+          noiseBuf = createNoiseBuffer(ctx, 0.35);
+        }
+        return ctx;
+      }
+
+      function makeOut(c, panVal, masterGain = 0.24) {
+        const g = c.createGain();
+        g.gain.value = masterGain;
+        if (c.createStereoPanner) {
+          const p = c.createStereoPanner();
+          p.pan.value = Math.max(-0.75, Math.min(0.75, panVal));
+          g.connect(p);
+          p.connect(c.destination);
+        } else {
+          g.connect(c.destination);
+        }
+        return g;
+      }
+
+      function tone(c, out, t0, type, f0, f1, dur, amp = 0.45) {
+        const o = c.createOscillator();
+        const g = c.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(f0, t0);
+        if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(amp, t0 + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        o.connect(g);
+        g.connect(out);
+        o.start(t0);
+        o.stop(t0 + dur + 0.02);
+      }
+
+      function noise(c, out, t0, freq, q, dur, amp = 0.35, filterType = "bandpass") {
+        if (!noiseBuf) return;
+        const src = c.createBufferSource();
+        src.buffer = noiseBuf;
+        const f = c.createBiquadFilter();
+        f.type = filterType;
+        f.frequency.setValueAtTime(freq, t0);
+        f.Q.value = q;
+        const g = c.createGain();
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(amp, t0 + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        src.connect(f);
+        f.connect(g);
+        g.connect(out);
+        src.start(t0);
+        src.stop(t0 + dur + 0.02);
+      }
+
+      function step(kind, p = 0.5) {
+        if (!enabled) return;
+        const nowMs = performance.now();
+        if (nowMs - lastStepMs < 46) return;
+        lastStepMs = nowMs;
+        const c = ensureCtx();
+        if (!c || c.state !== "running") return;
+        const t0 = c.currentTime + 0.002;
+        const pan = (p - 0.5) * 1.1;
+        const out = makeOut(c, pan, 0.18);
+
+        switch (kind) {
+          case "liquid":
+            tone(c, out, t0, "sine", 420 + p * 380, 680 + p * 440, 0.055, 0.42);
+            break;
+          case "fuse":
+            noise(c, out, t0, 3200 + p * 1800, 3.2, 0.04, 0.52);
+            tone(c, out, t0, "triangle", 190, 95, 0.03, 0.2);
+            break;
+          case "zipper":
+            noise(c, out, t0, 4400 + p * 1400, 6.0, 0.022, 0.6);
+            tone(c, out, t0, "square", 1500 + p * 600, 900, 0.016, 0.16);
+            break;
+          case "ink":
+            noise(c, out, t0, 1100 + p * 450, 1.4, 0.075, 0.34);
+            break;
+          case "lego":
+            tone(c, out, t0, "triangle", 320 + p * 540, 220 + p * 420, 0.04, 0.52);
+            noise(c, out, t0, 2600, 2.6, 0.018, 0.36);
+            break;
+          case "laser":
+            tone(c, out, t0, "sawtooth", 760 + p * 420, 820 + p * 440, 0.045, 0.18);
+            noise(c, out, t0, 5200, 4.0, 0.03, 0.25);
+            break;
+          case "flap":
+            noise(c, out, t0, 1850, 2.2, 0.03, 0.56);
+            tone(c, out, t0, "triangle", 260 + p * 90, 110, 0.035, 0.38);
+            break;
+          case "magma":
+            tone(c, out, t0, "sine", 92 + p * 48, 62 + p * 26, 0.09, 0.48);
+            noise(c, out, t0, 520, 2.0, 0.07, 0.26);
+            break;
+          case "jelly":
+            tone(c, out, t0, "sine", 260 + p * 220, 480 + p * 260, 0.08, 0.45);
+            break;
+          case "cyber":
+          default:
+            tone(c, out, t0, "sine", 520 + p * 660, 880 + p * 740, 0.05, 0.32);
+            break;
+        }
+      }
+
+      function complete(kind) {
+        if (!enabled) return;
+        const c = ensureCtx();
+        if (!c || c.state !== "running") return;
+        const t0 = c.currentTime + 0.002;
+        const out = makeOut(c, 0.18, 0.26);
+
+        switch (kind) {
+          case "liquid":
+            tone(c, out, t0, "sine", 880, 1320, 0.14, 0.5);
+            tone(c, out, t0 + 0.05, "sine", 1320, 1760, 0.16, 0.36);
+            break;
+          case "fuse":
+            tone(c, out, t0, "sine", 150, 38, 0.22, 0.8);
+            noise(c, out, t0, 950, 0.8, 0.22, 0.72, "lowpass");
+            break;
+          case "zipper":
+            noise(c, out, t0, 4200, 4.5, 0.03, 0.7);
+            tone(c, out, t0, "triangle", 1180, 620, 0.06, 0.45);
+            tone(c, out, t0 + 0.04, "sine", 940, 1280, 0.08, 0.28);
+            break;
+          case "ink":
+            tone(c, out, t0, "sine", 165, 62, 0.14, 0.78);
+            noise(c, out, t0, 720, 1.5, 0.05, 0.48);
+            break;
+          case "lego":
+            tone(c, out, t0, "square", 523.25, 523.25, 0.06, 0.28);
+            tone(c, out, t0 + 0.055, "square", 659.25, 659.25, 0.06, 0.28);
+            tone(c, out, t0 + 0.11, "square", 1046.5, 1046.5, 0.14, 0.32);
+            break;
+          case "laser":
+            tone(c, out, t0, "sawtooth", 1420, 340, 0.16, 0.24);
+            tone(c, out, t0 + 0.03, "sine", 1760, 1120, 0.12, 0.28);
+            break;
+          case "flap":
+            noise(c, out, t0, 2100, 2.5, 0.04, 0.7);
+            tone(c, out, t0, "triangle", 480, 190, 0.07, 0.5);
+            tone(c, out, t0 + 0.05, "sine", 880, 880, 0.1, 0.25);
+            break;
+          case "magma":
+            tone(c, out, t0, "sine", 130, 52, 0.18, 0.65);
+            noise(c, out, t0 + 0.02, 2600, 1.1, 0.28, 0.62, "highpass");
+            break;
+          case "jelly":
+            tone(c, out, t0, "sine", 240, 560, 0.11, 0.58);
+            tone(c, out, t0 + 0.09, "sine", 560, 340, 0.14, 0.42);
+            tone(c, out, t0 + 0.14, "sine", 780, 1180, 0.08, 0.26);
+            break;
+          case "cyber":
+          default:
+            tone(c, out, t0, "sine", 660, 1320, 0.14, 0.42);
+            tone(c, out, t0 + 0.04, "triangle", 990, 1980, 0.18, 0.34);
+            noise(c, out, t0, 3600, 2.0, 0.1, 0.3);
+            break;
+        }
+      }
+
+      return {
+        async toggle() {
+          const c = ensureCtx();
+          if (!c) return false;
+          if (!enabled) {
+            if (c.state === "suspended") await c.resume();
+            enabled = true;
+          } else {
+            enabled = false;
+          }
+          return enabled;
+        },
+        step,
+        complete,
+        isEnabled: () => enabled,
+        dispose() {
+          enabled = false;
+          if (ctx) {
+            ctx.close().catch(() => {});
+            ctx = null;
+          }
+        },
+      };
+    },
+  };
+})();
+
+</script>
+  <script data-name="effect.js">
+// 夏夏的AI灵感 · 第 27 期《一条进度条的 10 种等法》· 01 液态玻璃管进度条（Liquid Glass Tube）
+// 纯 HTML5 Canvas 2D 原片同源渲染器，零外部框架与图片依赖，MIT 开源。
+(() => {
+  'use strict';
+
+  const W = 1440, H = 1080, CX = 720, CY = 532;
+  const BPM = 128.0;
+  const BEAT = 60.0 / BPM;
+  const BAR = BEAT * 4.0;
+
+  const FONT_CN = '"PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", -apple-system, sans-serif';
+  const FONT_MONO = '"SF Mono", "Menlo", "JetBrains Mono", "PingFang SC", monospace';
+  const FONT_SONG = '"Songti SC", "STSong", "PingFang SC", serif';
+
+  // 严格确定性数学与缓动工具（零 Math.random）
+  const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (a, b, x) => {
+    const u = clamp((x - a) / Math.max(1e-9, b - a), 0, 1);
+    return u * u * (3 - 2 * u);
+  };
+  const smootherstep = (a, b, x) => {
+    const u = clamp((x - a) / Math.max(1e-9, b - a), 0, 1);
+    return u * u * u * (u * (u * 6 - 15) + 10);
+  };
+  const easeOutCubic = (x) => { const u = clamp(x); return 1 - (1 - u) ** 3; };
+  const easeInCubic = (x) => { const u = clamp(x); return u * u * u; };
+  const easeInOutCubic = (x) => {
+    const u = clamp(x);
+    return u < 0.5 ? 4 * u * u * u : 1 - ((-2 * u + 2) ** 3) / 2;
+  };
+  const easeOutQuart = (x) => { const u = clamp(x); return 1 - (1 - u) ** 4; };
+  const easeOutBack = (x, s = 1.25) => {
+    const u = clamp(x) - 1;
+    return 1 + (s + 1) * u * u * u + s * u * u;
+  };
+
+  function hash1(n) {
+    const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+    return x - Math.floor(x);
+  }
+  function hash2(a, b) {
+    const x = Math.sin(a * 127.1 + b * 269.5 + 17.3) * 43758.5453123;
+    return x - Math.floor(x);
+  }
+
+  function springEval(dt, stiffness = 320, damping = 22, mass = 1.0) {
+    if (dt <= 0) return 0;
+    const w0 = Math.sqrt(stiffness / mass);
+    const zeta = damping / (2 * Math.sqrt(stiffness * mass));
+    if (zeta < 1) {
+      const wd = w0 * Math.sqrt(1 - zeta * zeta);
+      const env = Math.exp(-zeta * w0 * dt);
+      return 1 - env * (Math.cos(wd * dt) + (zeta * w0 / wd) * Math.sin(wd * dt));
+    }
+    const env = Math.exp(-w0 * dt);
+    return 1 - env * (1 + w0 * dt);
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    const rr = Math.max(0, Math.min(r, w * 0.5, h * 0.5));
+    c.beginPath();
+    c.moveTo(x + rr, y);
+    c.arcTo(x + w, y, x + w, y + h, rr);
+    c.arcTo(x + w, y + h, x, y + h, rr);
+    c.arcTo(x, y + h, x, y, rr);
+    c.arcTo(x, y, x + w, y, rr);
+    c.closePath();
+  }
+
+  function clearShadow(c) {
+    c.shadowColor = 'rgba(0,0,0,0)';
+    c.shadowBlur = 0;
+    c.shadowOffsetX = 0;
+    c.shadowOffsetY = 0;
+  }
+
+  function getBeatInfo(t) {
+    const pos = Math.max(0, t);
+    const phase = (pos % BEAT) / BEAT;
+    const kick = Math.exp(-phase * 6.2);
+    return { kick, phase, barIdx: Math.floor(pos / BAR) };
+  }
+
+
+  function drawBg(c, t, p) {
+    const beat = getBeatInfo(t);
+      const g = c.createRadialGradient(CX, CY - 80, 80, CX, CY, 980);
+      g.addColorStop(0, '#FAFDFF'); g.addColorStop(0.58, '#EBF3FA'); g.addColorStop(1, '#D8E6F4');
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      // 实验室台面轻地平线＋流动青蓝焦散水纹倒影
+      c.fillStyle = 'rgba(204, 222, 240, 0.25)';
+      c.fillRect(0, CY + 126, W, H - (CY + 126));
+      const caustX = CX - 320 + p * 320;
+      const caust = c.createRadialGradient(caustX, CY + 148, 12, caustX, CY + 150, 480);
+      caust.addColorStop(0, `rgba(0, 214, 202, ${0.22 * p + 0.04})`);
+      caust.addColorStop(0.55, `rgba(0, 140, 245, ${0.09 * p})`);
+      caust.addColorStop(1, 'rgba(0, 210, 198, 0)');
+      c.fillStyle = caust; c.fillRect(0, 0, W, H);
+      // 3 道微弱流动水纹焦散光丝
+      if (p > 0.06) {
+        c.save();
+        c.globalAlpha = 0.22 * p;
+        c.strokeStyle = '#38F2E2'; c.lineWidth = 3;
+        for (let k = 0; k < 3; k++) {
+          c.beginPath();
+          const rx = 120 + k * 65 + Math.sin(t * 7 + k) * 14;
+          c.ellipse(caustX - 40 + k * 24, CY + 148 + k * 8, rx * p, 9 + k * 3, 0, 0, Math.PI * 2);
+          c.stroke();
+        }
+        c.restore();
+      }
+    
+  }
+
+  // ================= 原片同源核心进度条绘制（液态玻璃管进度条） =================
+  function drawBar01_Liquid(c, p, t, dtDone, opts = {}) {
+    const bw = 840, bh = 128, r = bh / 2;
+    const beat = getBeatInfo(t);
+    const pop = dtDone > 0 ? 1 + 0.048 * Math.sin(Math.min(1, dtDone / 0.35) * Math.PI) * Math.exp(-dtDone * 5) : 1;
+    c.save();
+    c.scale(pop, 2 - pop);
+
+    // 右端顶部弹簧泄压针（100% 满压瞬间弹起＋蹦出 4 颗晶莹水珠！）
+    const pinLift = dtDone > 0 ? 22 * springEval(dtDone, 480, 16) : 0;
+    const valveX = bw / 2 - 42;
+    c.save();
+    // 金属阀座
+    roundRect(c, valveX - 18, -bh / 2 - 14, 36, 18, 5);
+    const vsG = c.createLinearGradient(valveX - 18, 0, valveX + 18, 0);
+    vsG.addColorStop(0, '#96A6B8'); vsG.addColorStop(0.5, '#F4F8FC'); vsG.addColorStop(1, '#7D8FA2');
+    c.fillStyle = vsG; c.fill();
+    // 弹起泄压柱与青绿顶帽
+    roundRect(c, valveX - 6, -bh / 2 - 22 - pinLift, 12, 16 + pinLift, 4);
+    c.fillStyle = '#D2DEE9'; c.fill();
+    roundRect(c, valveX - 13, -bh / 2 - 30 - pinLift, 26, 11, 5.5);
+    c.fillStyle = dtDone > 0 ? '#0EE6BC' : '#7E92A8'; c.fill();
+    // 满压蹦出的 4 颗晶莹水滴
+    if (dtDone > 0 && dtDone < 0.55) {
+      const du = dtDone / 0.55;
+      for (let i = 0; i < 4; i++) {
+        const ang = -Math.PI * 0.78 + (i / 3) * Math.PI * 0.56;
+        const spd = 85 + hash1(i * 7) * 55;
+        const dx = valveX + Math.cos(ang) * spd * du;
+        const dy = -bh / 2 - 28 + Math.sin(ang) * spd * du + 180 * du * du;
+        c.beginPath(); c.arc(dx, dy, (1 - du) * 6.5 + 1.5, 0, Math.PI * 2);
+        c.fillStyle = `rgba(18, 224, 210, ${(1 - du) * 0.9})`; c.fill();
+      }
+    }
+    c.restore();
+
+    // 柔和物理投影
+    c.save();
+    c.shadowColor = 'rgba(18, 56, 92, 0.18)'; c.shadowBlur = 44; c.shadowOffsetY = 24;
+    roundRect(c, -bw / 2, -bh / 2, bw, bh, r);
+    c.fillStyle = 'rgba(225, 238, 250, 0.92)'; c.fill();
+    c.restore();
+
+    // 玻璃内腔体底色
+    roundRect(c, -bw / 2, -bh / 2, bw, bh, r);
+    const bgG = c.createLinearGradient(0, -bh / 2, 0, bh / 2);
+    bgG.addColorStop(0, '#CFE1F2'); bgG.addColorStop(0.48, '#EEF6FD'); bgG.addColorStop(1, '#C7DBEE');
+    c.fillStyle = bgG; c.fill();
+
+    // 管内流动液柱＋左端高压水柱射流＋浪峰白沫＋24 颗上升气泡
+    c.save();
+    const pad = 11;
+    const iw = bw - pad * 2, ih = bh - pad * 2, ir = ih / 2;
+    roundRect(c, -iw / 2, -ih / 2, iw, ih, ir);
+    c.clip();
+
+    const fillW = Math.max(0, p * iw);
+    const frontX = -iw / 2 + fillW;
+    const sloshAmp = (1 - Math.pow(p, 6)) * (13 + 8 * beat.kick) + (dtDone > 0 ? 8 * Math.exp(-dtDone * 6) : 0);
+
+    if (fillW > 2) {
+      // 后层海蓝浪波
+      c.beginPath();
+      c.moveTo(-iw / 2 - 4, ih / 2 + 4); c.lineTo(-iw / 2 - 4, -ih / 2 - 4);
+      for (let sy = -ih / 2; sy <= ih / 2; sy += 5) {
+        c.lineTo(frontX + 9 + Math.sin(sy * 0.085 - t * 15) * sloshAmp * 0.85, sy);
+      }
+      c.lineTo(-iw / 2 - 4, ih / 2 + 4); c.closePath();
+      c.fillStyle = 'rgba(0, 118, 230, 0.52)'; c.fill();
+
+      // 前层青绿流光液柱
+      c.beginPath();
+      c.moveTo(-iw / 2 - 4, ih / 2 + 4); c.lineTo(-iw / 2 - 4, -ih / 2 - 4);
+      for (let sy = -ih / 2; sy <= ih / 2; sy += 5) {
+        c.lineTo(frontX + Math.sin(sy * 0.095 + t * 18 + 1.1) * sloshAmp, sy);
+      }
+      c.lineTo(-iw / 2 - 4, ih / 2 + 4); c.closePath();
+      const lg = c.createLinearGradient(-iw / 2, 0, iw / 2, 0);
+      lg.addColorStop(0, '#006CFF'); lg.addColorStop(0.52, '#00C4EC'); lg.addColorStop(1, '#12F4BE');
+      c.fillStyle = lg; c.fill();
+
+      // 液面浪峰晶亮泡沫高光缘
+      if (p < 0.992) {
+        c.beginPath();
+        for (let sy = -ih / 2; sy <= ih / 2; sy += 5) {
+          const wx = frontX + Math.sin(sy * 0.095 + t * 18 + 1.1) * sloshAmp;
+          if (sy === -ih / 2) c.moveTo(wx, sy); else c.lineTo(wx, sy);
+        }
+        c.strokeStyle = 'rgba(235, 255, 255, 0.82)'; c.lineWidth = 4; c.stroke();
+      }
+
+      // 左端进水高压微射流束（注水期间激起翻涌白丝）
+      if (p < 0.98) {
+        const jetLen = Math.min(fillW, 130);
+        const jg = c.createLinearGradient(-iw / 2, 0, -iw / 2 + jetLen, 0);
+        jg.addColorStop(0, 'rgba(220, 255, 255, 0.72)');
+        jg.addColorStop(1, 'rgba(220, 255, 255, 0)');
+        c.fillStyle = jg;
+        c.fillRect(-iw / 2, -9, jetLen, 18);
+      }
+
+      // 24 颗确定性上升折射气泡
+      for (let i = 0; i < 24; i++) {
+        const bxNorm = hash1(i * 7 + 1) * 0.94;
+        if (bxNorm > p - 0.015) continue;
+        const bx = -iw / 2 + bxNorm * iw + Math.sin(t * 5.5 + i) * 5;
+        const byCycle = (hash1(i * 11 + 3) + t * (0.48 + hash1(i) * 0.38)) % 1;
+        const by = ih / 2 - byCycle * ih;
+        const br = 2.4 + hash1(i * 5) * 5.0;
+        c.beginPath(); c.arc(bx, by, br, 0, Math.PI * 2);
+        c.fillStyle = 'rgba(255, 255, 255, 0.42)'; c.fill();
+        c.beginPath(); c.arc(bx - br * 0.3, by - br * 0.3, br * 0.36, 0, Math.PI * 2);
+        c.fillStyle = 'rgba(255, 255, 255, 0.90)'; c.fill();
+      }
+    }
+
+    // 管壁丝印实验室精密白刻度线（0 / 25 / 50 / 75 / 100＋细刻度！）
+    c.save();
+    for (let k = 0; k <= 20; k++) {
+      const u = k / 20;
+      const kx = lerp(-iw / 2 + 44, iw / 2 - 44, u);
+      const isMajor = (k % 5 === 0);
+      const tickH = isMajor ? 20 : 10;
+      c.strokeStyle = u <= p ? 'rgba(255, 255, 255, 0.72)' : 'rgba(42, 74, 110, 0.28)';
+      c.lineWidth = isMajor ? 2.2 : 1.3;
+      c.beginPath(); c.moveTo(kx, ih / 2 - tickH - 4); c.lineTo(kx, ih / 2 - 4); c.stroke();
+    }
+    c.restore();
+
+    // 管顶长弧玻璃镜面反光带＋管底次级折射高光
+    const topSpec = c.createLinearGradient(0, -ih / 2, 0, -ih / 2 + 30);
+    topSpec.addColorStop(0, 'rgba(255, 255, 255, 0.90)');
+    topSpec.addColorStop(0.55, 'rgba(255, 255, 255, 0.25)');
+    topSpec.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    roundRect(c, -iw / 2 + 12, -ih / 2 + 4, iw - 24, 26, 13);
+    c.fillStyle = topSpec; c.fill();
+
+    if (dtDone > 0 && dtDone < 0.42) {
+      const sw = dtDone / 0.42;
+      const sx = lerp(-bw * 0.7, bw * 0.7, easeOutCubic(sw));
+      const sg = c.createLinearGradient(sx - 95, 0, sx + 95, 0);
+      sg.addColorStop(0, 'rgba(255,255,255,0)');
+      sg.addColorStop(0.5, `rgba(255,255,255,${0.86 * (1 - sw)})`);
+      sg.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = sg; c.fillRect(sx - 95, -ih / 2, 190, ih);
+    }
+    c.restore();
+
+    // 硼硅酸玻璃厚壁描边
+    roundRect(c, -bw / 2, -bh / 2, bw, bh, r);
+    c.strokeStyle = 'rgba(255, 255, 255, 0.94)'; c.lineWidth = 3.4; c.stroke();
+    roundRect(c, -bw / 2 + 2.5, -bh / 2 + 2.5, bw - 5, bh - 5, r - 2.5);
+    c.strokeStyle = 'rgba(82, 136, 186, 0.34)'; c.lineWidth = 1.6; c.stroke();
+
+    // 左右滚花 CNC 铝端盖＋黑色橡胶 O 型密封圈＋左端进水黄铜接口
+    for (const side of [-1, 1]) {
+      const sealX = side < 0 ? -bw / 2 + 18 : bw / 2 - 26;
+      roundRect(c, sealX, -bh / 2 + 10, 8, bh - 20, 4);
+      c.fillStyle = '#2A3442'; c.fill();
+
+      const capX = side < 0 ? -bw / 2 - 16 : bw / 2 - 20;
+      roundRect(c, capX, -bh / 2 + 6, 36, bh - 12, 10);
+      const cg = c.createLinearGradient(0, -bh / 2 + 6, 0, bh / 2 - 6);
+      cg.addColorStop(0, '#CFD9E6'); cg.addColorStop(0.28, '#FFFFFF');
+      cg.addColorStop(0.68, '#95A6B6'); cg.addColorStop(1, '#C4D2E0');
+      c.fillStyle = cg; c.fill();
+      c.strokeStyle = 'rgba(58, 80, 104, 0.42)'; c.lineWidth = 1.5; c.stroke();
+      // 滚花防滑竖纹
+      c.strokeStyle = 'rgba(70, 92, 118, 0.25)'; c.lineWidth = 1.4;
+      for (let ky = -bh / 2 + 18; ky <= bh / 2 - 18; ky += 10) {
+        c.beginPath(); c.moveTo(capX + 8, ky); c.lineTo(capX + 28, ky); c.stroke();
+      }
+    }
+    // 左侧黄铜进水管嘴
+    roundRect(c, -bw / 2 - 34, -18, 20, 36, 5);
+    const brG = c.createLinearGradient(0, -18, 0, 18);
+    brG.addColorStop(0, '#F5CE7A'); brG.addColorStop(0.5, '#C48A2C'); brG.addColorStop(1, '#855614');
+    c.fillStyle = brG; c.fill();
+
+    if (!opts.mini) {
+      c.font = `700 72px ${FONT_MONO}`;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = dtDone > 0 ? '#009E8E' : '#122940';
+      c.fillText(`${Math.round(p * 100)}%`, 0, -152);
+    }
+    c.restore();
+  }
+
+  function drawCaption(c) {
+    c.save();
+    c.font = `700 32px ${FONT_CN}`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillStyle = false ? 'rgba(244, 247, 255, 0.90)' : 'rgba(20, 24, 34, 0.88)';
+    c.fillText('01 · 液态玻璃管', CX, 956);
+    c.restore();
+  }
+
+  const CONFIG = {"id": "27-progress-liquid", "kind": "liquid", "order": "01", "name": "液态玻璃管进度条", "shortTitle": "01 · 液态玻璃管", "enName": "Liquid Glass Tube", "dark": false, "barWidth": 840, "duration": 2.3, "fillS": 0.1, "fillE": 1.5};
+
+  window.ProgressEffect = {
+    config: CONFIG,
+    evalDemo(pos) {
+      const raw = clamp((pos - CONFIG.fillS) / Math.max(0.01, CONFIG.fillE - CONFIG.fillS), 0, 1);
+      let p = raw;
+      if (CONFIG.kind === 'liquid' || CONFIG.kind === 'magma') {
+        p = smootherstep(0, 1, raw);
+        p = clamp(p + Math.sin(raw * Math.PI * 3) * 0.022 * Math.sin(raw * Math.PI), 0, 1);
+      } else if (CONFIG.kind === 'zipper' || CONFIG.kind === 'jelly') {
+        p = easeInOutCubic(raw);
+      } else if (CONFIG.kind === 'ink') {
+        p = clamp(Math.pow(raw, 0.88) * (1 + 0.04 * Math.sin(raw * Math.PI)), 0, 1);
+      }
+      return { p, raw, dtDone: Math.max(0, pos - CONFIG.fillE) };
+    },
+    render(c, p, t, dtDone) {
+      drawBg(c, t, p);
+      c.save();
+      c.translate(CX, CY);
+      drawBar01_Liquid(c, p, t, dtDone, {});
+      c.restore();
+      drawCaption(c);
+    },
+  };
+})();
+
+</script>
+  <script data-name="viewer.js">
+// 夏夏的AI灵感 · 第 27 期《一条进度条的 10 种等法》双模式交互播放器
+// 支持原片 60fps 128 BPM 物理充能演示 + 真实拖拽进度条/点击定位/滚轮调节/一键冲满 100% + 离线材质微拟音。
+(() => {
+  const get = (id) => document.getElementById(id);
+  const cfg = window.EFFECT_SETTINGS || {};
+  const FX = window.ProgressEffect;
+  const spec = FX.config;
+
+  const canvas = get("progressCanvas");
+  const stageWrap = get("stageWrap");
+  const progress = get("time");
+  const playButton = get("play");
+  const modeButton = get("mode");
+  const soundButton = get("sound");
+  const status = get("status");
+  const readout = get("readout");
+
+  const W = 1440;
+  const H = 1080;
+  const CX = 720;
+  const DPR = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+  canvas.width = Math.round(W * DPR);
+  canvas.height = Math.round(H * DPR);
+  const ctx = canvas.getContext("2d", { alpha: false });
+
+  const length = Number(spec.duration) || 2.3;
+  const speed = Number(cfg.speed) || 1;
+  const barW = Number(spec.barWidth) || 840;
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const audio = window.ProgressAudio ? window.ProgressAudio.create() : null;
+
+  let mode = "demo"; // "demo" | "live"
+  let running = false;
+  let playTime = 0;
+  let anchor = 0;
+  let raf = 0;
+  let paintedFrame = -1;
+  let prevDemoDone = false;
+  let prevDemoBucket = -1;
+
+  // 真实互动模式状态
+  let liveClock = 0;
+  let lastLiveNow = 0;
+  let targetP = 0.62;
+  let curP = 0.62;
+  let dtDone = 0;
+  let dragging = false;
+  let activePointerId = null;
+  let autoCharging = false;
+  let autoChargeVel = 0.72;
+  let prevLiveBucket = 6;
+  let doneSoundFired = false;
+
+  const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
+
+  function setStatus(text) {
+    if (status) status.textContent = text;
+  }
+
+  function updateReadout(t) {
+    if (progress) progress.value = t.toFixed(3);
+    if (readout) readout.textContent = `${t.toFixed(2)} / ${length.toFixed(2)} 秒`;
+  }
+
+  function renderDemoAt(t) {
+    const pos = ((t % length) + length) % length;
+    const f = Math.round(pos * 60);
+    if (f === paintedFrame && mode === "demo") return;
+    paintedFrame = f;
+
+    const st = FX.evalDemo(pos);
+    const bucket = Math.floor(st.p * 12);
+    if (running && audio && audio.isEnabled()) {
+      if (bucket > prevDemoBucket && st.p > 0.02 && st.p < 0.995) {
+        audio.step(spec.kind, st.p);
+      }
+      if (st.dtDone > 0 && !prevDemoDone) {
+        audio.complete(spec.kind);
+      }
+    }
+    prevDemoBucket = pos < 0.08 ? -1 : bucket;
+    prevDemoDone = st.dtDone > 0;
+
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    FX.render(ctx, st.p, pos, st.dtDone);
+    updateReadout(pos);
+  }
+
+  let spoken=-1
+  function syncMeter(level){
+    const value=Math.round(clamp(level,0,1)*100)
+    if(spoken===value)return
+    spoken=value
+    stageWrap.setAttribute('aria-valuenow',String(value))
+    stageWrap.setAttribute('aria-valuetext',value+'%')
+  }
+  function renderLiveFrame(now) {
+    syncMeter(targetP);
+    if (!lastLiveNow) lastLiveNow = now;
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastLiveNow) / 1000));
+    lastLiveNow = now;
+    liveClock += dt;
+
+    if (autoCharging) {
+      targetP = clamp(targetP + autoChargeVel * dt, 0, 1);
+      if (targetP >= 1) {
+        autoCharging = false;
+      }
+    }
+
+    const follow = dragging ? 37 : 12;
+    const alpha = reduce ? 1 : 1 - Math.exp(-follow * dt);
+    curP += (targetP - curP) * alpha;
+    if (Math.abs(targetP - curP) < 0.0015) curP = targetP;
+
+    const bucket = Math.floor(curP * 14);
+    if (bucket !== prevLiveBucket && curP > 0.01 && curP < 0.995) {
+      if (audio && audio.isEnabled()) audio.step(spec.kind, curP);
+      prevLiveBucket = bucket;
+    }
+
+    if (curP >= 0.996 && targetP >= 0.995) {
+      curP = 1;
+      dtDone += dt;
+      if (!doneSoundFired) {
+        doneSoundFired = true;
+        if (audio && audio.isEnabled()) audio.complete(spec.kind);
+        setStatus(`${spec.name} 已冲满 100%！继续向左拖动或点击「充能至 100%」可重演满格大招。`);
+      }
+    } else {
+      dtDone = 0;
+      doneSoundFired = false;
+    }
+
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    FX.render(ctx, clamp(curP, 0, 1), liveClock, dtDone);
+  }
+
+  function loop(now) {
+    if (mode === "demo") {
+      if (!running) {
+        raf = 0;
+        return;
+      }
+      playTime = (((now - anchor) / 1000) * speed) % length;
+      renderDemoAt(playTime);
+      raf = requestAnimationFrame(loop);
+    } else {
+      renderLiveFrame(now);
+      raf = requestAnimationFrame(loop);
+    }
+  }
+
+  function startDemo() {
+    running = true;
+    playButton.textContent = "暂停";
+    anchor = performance.now() - (playTime / speed) * 1000;
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+
+  function pauseDemo() {
+    running = false;
+    playButton.textContent = "播放";
+    if (raf && mode === "demo") {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+  }
+
+  function setMode(nextMode, keepProgress) {
+    if (nextMode === mode) return;
+    mode = nextMode;
+    const isLive = mode === "live";
+    modeButton.setAttribute("aria-pressed", String(isLive));
+    modeButton.textContent = isLive ? "回到定稿演示" : "自己操作";
+    get("timeline").hidden = isLive;
+    get("actions").hidden = !isLive;
+    if (isLive) {
+      running = false;
+      if (!keepProgress) {
+        const snap = FX.evalDemo(playTime);
+        targetP = clamp(snap.p, 0.42, 0.85);
+        curP = targetP;
+        dtDone = 0;
+        doneSoundFired = false;
+      }
+      autoCharging = false;
+      lastLiveNow = performance.now();
+      setStatus(cfg.hint || "左右拖动进度条、滚轮微调或点击「充能至 100%」触发满格大招！");
+      if (!raf) raf = requestAnimationFrame(loop);
+    } else {
+      dragging = false;
+      autoCharging = false;
+      paintedFrame = -1;
+      setStatus("定稿演示：循环播放原片 128 BPM 60 fps 物理充能节奏，直接拖动画面即可上手操作。");
+      renderDemoAt(playTime);
+      if (!reduce) startDemo();
+    }
+  }
+
+  function clientToProgress(clientX) {
+    const rect = canvas.getBoundingClientRect();
+    const xLogical = ((clientX - rect.left) / Math.max(1, rect.width)) * W;
+    const left = CX - barW / 2;
+    return clamp((xLogical - left) / barW, 0, 1);
+  }
+
+  function triggerCharge() {
+    if (mode !== "live") setMode("live", true);
+    if (targetP >= 0.96) {
+      targetP = 0;
+      curP = 0;
+      dtDone = 0;
+      doneSoundFired = false;
+    }
+    autoCharging = true;
+    autoChargeVel = 0.78;
+    setStatus(`正在充能 ${spec.name} 至 100% 触发满格物理大招……`);
+  }
+
+  function triggerStep() {
+    if (mode !== "live") setMode("live", true);
+    autoCharging = false;
+    if (targetP >= 0.995) {
+      targetP = 0.2;
+      curP = 0;
+      dtDone = 0;
+      doneSoundFired = false;
+    } else {
+      targetP = clamp(Math.round((targetP + 0.2) * 100) / 100, 0, 1);
+    }
+    setStatus(`当前进度：${Math.round(targetP * 100)}%（支持左右拖动、滚轮微调或按空格一键冲满）`);
+  }
+
+  function triggerReset() {
+    if (mode !== "live") setMode("live", true);
+    autoCharging = false;
+    targetP = 0;
+    dtDone = 0;
+    doneSoundFired = false;
+    setStatus("已归零至 0%，向右拖动或点击「充能至 100%」重新蓄能。");
+  }
+
+  // 舞台鼠标/触控直接拖拽与点击定位
+  stageWrap.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || !e.isPrimary || dragging) return;
+    if (mode !== "live") setMode("live", true);
+    dragging = true;
+    autoCharging = false;
+    activePointerId = e.pointerId;
+    if (stageWrap.setPointerCapture) {
+      try { stageWrap.setPointerCapture(e.pointerId); } catch {}
+    }
+    targetP = clientToProgress(e.clientX);
+    setStatus(`拖拽中：${Math.round(targetP * 100)}%（拖到最右端 100% 触发满格大招）`);
+  });
+
+  stageWrap.addEventListener("pointermove", (e) => {
+    if (!dragging || e.pointerId !== activePointerId) return;
+    targetP = clientToProgress(e.clientX);
+    setStatus(`拖拽中：${Math.round(targetP * 100)}%（拖到最右端 100% 触发满格大招）`);
+  });
+
+  function endDrag(e) {
+    if (!dragging || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+    dragging = false;
+    activePointerId = null;
+  }
+  stageWrap.addEventListener("pointerup", endDrag);
+  stageWrap.addEventListener("pointercancel", endDrag);
+  stageWrap.addEventListener("lostpointercapture", endDrag);
+
+  stageWrap.addEventListener(
+    "wheel",
+    (e) => {
+      if(e.ctrlKey||e.metaKey)return;
+      e.preventDefault();
+      if (mode !== "live") setMode("live", true);
+      autoCharging = false;
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : -e.deltaY;
+      targetP = clamp(targetP + delta * 0.0008, 0, 1);
+      setStatus(`滚轮调节：${Math.round(targetP * 100)}%`);
+    },
+    { passive: false }
+  );
+
+  // 键盘操作
+  window.addEventListener("keydown", (e) => {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.target?.closest?.('button, a, select, [contenteditable="true"]')) return;
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+    const nudge={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:10,PageDown:-10,Home:0,End:100}
+    if(Object.hasOwn(nudge,e.key)){
+      e.preventDefault()
+      if(mode!=='live')setMode('live')
+      const delta=nudge[e.key]*(e.shiftKey&&e.key.startsWith('Arrow')?5:1)
+      const value=['Home','End'].includes(e.key)?delta:clamp(Math.round(targetP*100)+delta,0,100)
+      autoCharging=false;targetP=value/100
+      syncMeter(value/100)
+      setStatus("进度 "+value+"%")
+      return
+    }
+    if (e.code === "Space" || e.code === "Enter") {
+      e.preventDefault();
+      triggerCharge();
+    } else if (e.key === "r" || e.key === "R") {
+      e.preventDefault();
+      triggerReset();
+    }
+  });
+
+  // 控制栏绑定
+  progress.min = 0;
+  progress.max = length;
+  progress.step = 1 / 60;
+  progress.oninput = () => {
+    pauseDemo();
+    playTime = Number(progress.value) || 0;
+    paintedFrame = -1;
+    renderDemoAt(playTime);
+  };
+  playButton.onclick = () => (running ? pauseDemo() : startDemo());
+  get("restart").onclick = () => {
+    playTime = 0;
+    paintedFrame = -1;
+    renderDemoAt(0);
+    startDemo();
+  };
+  modeButton.onclick = () => setMode(mode === "demo" ? "live" : "demo");
+
+  Array.from(get("actions").querySelectorAll("button[data-act]")).forEach((btn) => {
+    btn.onclick = () => {
+      const act = btn.getAttribute("data-act");
+      if (act === "charge") triggerCharge();
+      else if (act === "step") triggerStep();
+      else if (act === "reset") triggerReset();
+    };
+  });
+
+  if (soundButton && audio) {
+    soundButton.onclick = async () => {
+      try {
+        const on = await audio.toggle();
+        soundButton.setAttribute("aria-pressed", String(on));
+        soundButton.textContent = on ? "关闭声音" : "开启声音";
+        if (on) audio.step(spec.kind, mode === "live" ? curP : 0.6);
+      } catch {
+        setStatus("此浏览器无法启用声音，画面与交互仍可正常使用。");
+      }
+    };
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && mode === "demo") pauseDemo();
+  });
+  window.addEventListener("pagehide", () => {
+    pauseDemo();
+    audio && audio.dispose();
+  });
+
+  // 立即就绪
+  get("panel").disabled = false;
+  setStatus("定稿演示：循环播放原片 128 BPM 60 fps 物理充能节奏，直接拖动画面即可上手操作。");
+  renderDemoAt(0);
+  if (!reduce) startDemo();
+
+  // 兼容全站自动化与展馆控制 API
+  window.singleEffect = {
+    seek(t) {
+      if (mode !== "demo") setMode("demo");
+      pauseDemo();
+      playTime = clamp(Number(t) || 0, 0, length);
+      paintedFrame = -1;
+      renderDemoAt(playTime);
+    },
+    play() {
+      if (mode !== "demo") setMode("demo");
+      startDemo();
+    },
+    pause() {
+      pauseDemo();
+    },
+    setMode(m) {
+      setMode(m === "live" ? "live" : "demo");
+    },
+    setProgress(p) {
+      if (mode !== "live") setMode("live", true);
+      autoCharging = false;
+      targetP = clamp(Number(p) || 0, 0, 1);
+      curP = targetP;
+      dtDone = curP >= 1 ? 0.12 : 0;
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      FX.render(ctx, curP, liveClock, dtDone);
+    },
+    action(act) {
+      if (act === "charge") triggerCharge();
+      else if (act === "step") triggerStep();
+      else if (act === "reset") triggerReset();
+    },
+    get duration() {
+      return length;
+    },
+    get mode() {
+      return mode;
+    },
+    get ready() {
+      return true;
+    },
+  };
+})();
+
+</script>
+<script data-name="embed-stage.js">
+(() => {
+  const params = new URLSearchParams(window.location.search);
+  const isEmbed = params.get("embed") !== "0" || window.self !== window.top;
+  if (!isEmbed) return;
+
+  const isCard = params.get("card") === "1";
+  const docEl = document.documentElement;
+  docEl.classList.add("xiaxia-embed");
+  if (isCard) docEl.classList.add("xiaxia-card");
+
+  const hasNativeBridge = Boolean(document.querySelector('script[data-name="viewer.js"]') && window.KeyboardUI);
+
+  function getStageEl() {
+    const main = document.querySelector("main");
+    if (!main) return null;
+    return (
+      main.querySelector(":scope > #stage") ||
+      main.querySelector(":scope > .stage") ||
+      main.querySelector(":scope > canvas#picture") ||
+      main.querySelector(":scope > figure") ||
+      main.querySelector(":scope > .demo")
+    );
+  }
+
+  function detectAspect(stage) {
+    if (!stage) return null;
+    if (stage.tagName === "CANVAS" && stage.width > 0 && stage.height > 0) {
+      return stage.width / stage.height;
+    }
+    const cvs = stage.querySelector("canvas");
+    if (cvs && cvs.width > 0 && cvs.height > 0) {
+      return cvs.width / cvs.height;
+    }
+    const cs = window.getComputedStyle(stage);
+    const ar = cs.aspectRatio;
+    if (ar && ar !== "auto") {
+      const m = ar.match(/([\d.]+)\s*(?:\/\s*([\d.]+))?/);
+      if (m) {
+        const a = parseFloat(m[1]);
+        const b = m[2] ? parseFloat(m[2]) : 1;
+        if (a > 0 && b > 0) return a / b;
+      }
+    }
+    return null;
+  }
+
+  let tallMode = false;
+
+  function syncBackdropToStage(stage) {
+    if (!stage || !document.body) return;
+    // 已声明统一三色底色时，直接锁死展示底色，避免回吸旧的亮蓝/橘红/梅紫渐变
+    const lockedTone = docEl.getAttribute("data-xx-bg");
+    if (lockedTone) {
+      const hex = window.getComputedStyle(docEl).getPropertyValue("--xx-bg").trim();
+      if (hex) {
+        document.body.style.background = hex;
+        const sc = document.getElementById("stageCanvas");
+        if (sc) {
+          sc.style.background = "transparent";
+          sc.style.backgroundImage = "none";
+        }
+        document.querySelectorAll("#back stop").forEach((s) => s.setAttribute("stop-color", hex));
+      }
+      return;
+    }
+    const sc = document.getElementById("stageCanvas");
+    if (sc && !sc.dataset.xxLiftedBg) {
+      const bg = sc.style.background || sc.style.backgroundImage;
+      if (bg && bg !== "none" && bg !== "transparent") {
+        document.body.style.background = bg;
+        sc.style.background = "transparent";
+        sc.dataset.xxLiftedBg = "1";
+        return;
+      }
+    }
+    const cvs = stage.tagName === "CANVAS" ? stage : stage.querySelector("canvas");
+    if (!cvs || cvs.width < 16 || cvs.height < 16) return;
+    try {
+      const ctx = cvs.getContext("2d");
+      if (!ctx) return;
+      const midY = Math.floor(cvs.height / 2);
+      const pL = ctx.getImageData(2, midY, 1, 1).data;
+      const pR = ctx.getImageData(cvs.width - 3, midY, 1, 1).data;
+      if (pL[3] < 240 || pR[3] < 240) return;
+      const cL = "rgb(" + pL[0] + "," + pL[1] + "," + pL[2] + ")";
+      const cR = "rgb(" + pR[0] + "," + pR[1] + "," + pR[2] + ")";
+      document.body.style.background =
+        cL === cR
+          ? cL
+          : "linear-gradient(90deg, " + cL + " 0%, " + cL + " 18%, " + cR + " 82%, " + cR + " 100%)";
+    } catch (_) {}
+  }
+
+  function fitLayout() {
+    const main = document.querySelector("main");
+    if (!main) return;
+    const stage = getStageEl();
+    const vh = window.innerHeight || 600;
+    const vw = main.clientWidth || window.innerWidth || 800;
+
+    if (stage && stage.classList.contains("xiaxia-fit-box")) {
+      stage.classList.remove("xiaxia-fit-box");
+      stage.style.removeProperty("--xx-fit-w");
+      stage.style.removeProperty("--xx-fit-h");
+    }
+
+    const csMain = window.getComputedStyle(main);
+    const padY = (parseFloat(csMain.paddingTop) || 0) + (parseFloat(csMain.paddingBottom) || 0);
+    const padX = (parseFloat(csMain.paddingLeft) || 0) + (parseFloat(csMain.paddingRight) || 0);
+    const gap = parseFloat(csMain.rowGap || csMain.gap) || 7;
+
+    let otherH = padY;
+    let visibleCount = 0;
+    Array.from(main.children).forEach((el) => {
+      const cs = window.getComputedStyle(el);
+      if (cs.display === "none") return;
+      visibleCount += 1;
+      if (el === stage) return;
+      otherH += el.getBoundingClientRect().height;
+    });
+    if (visibleCount > 1) otherH += gap * (visibleCount - 1);
+
+    const availW = Math.max(120, vw - padX);
+    const availH = Math.max(100, vh - otherH - 2);
+
+    const isDomDemo = stage && stage.classList.contains("demo");
+    const isFigure = stage && stage.tagName === "FIGURE";
+    const ratio = !isDomDemo && !isFigure ? detectAspect(stage) : null;
+
+    if (stage && ratio) {
+      let fitW = availW;
+      let fitH = fitW / ratio;
+      if (fitH > availH) {
+        fitH = availH;
+        fitW = fitH * ratio;
+      }
+      stage.classList.add("xiaxia-fit-box");
+      stage.style.setProperty("--xx-fit-w", Math.floor(fitW) + "px");
+      stage.style.setProperty("--xx-fit-h", Math.floor(fitH) + "px");
+    }
+
+    if (!isCard) {
+      docEl.classList.remove("xiaxia-tall");
+      const needScroll =
+        (isDomDemo && stage.scrollHeight > availH + 22) ||
+        main.scrollHeight > vh + 24;
+      tallMode = Boolean(needScroll);
+      if (tallMode) docEl.classList.add("xiaxia-tall");
+    }
+    syncBackdropToStage(stage);
+    reportState();
+  }
+
+  function getControlState() {
+    const modeBtn = document.getElementById("mode");
+    const soundBtn = document.getElementById("sound");
+    const imeInput = document.getElementById("imeInput");
+    const isLive = modeBtn ? (modeBtn.getAttribute("aria-pressed") === "true" || /返回|回到/.test(modeBtn.textContent)) : false;
+    const soundOn = soundBtn ? soundBtn.getAttribute("aria-pressed") === "true" : false;
+    return {
+      hasMode: Boolean(modeBtn),
+      mode: isLive ? "live" : "demo",
+      hasSound: Boolean(soundBtn),
+      soundOn,
+      supportsChinese: Boolean(imeInput || window.KeyboardUI),
+    };
+  }
+
+  function reportState() {
+    try {
+      window.parent.postMessage(
+        Object.assign({ type: "xiaxia-demo-state" }, getControlState()),
+        "*"
+      );
+    } catch {}
+  }
+
+  // 支持 ?mode=live 自动进入「自己操作」模式（保证仅触发一次，避免无 aria-pressed 的按钮被点两次）
+  if (params.get("mode") !== "demo") {
+    let tries = 0;
+    let done = false;
+    const autoClickMode = () => {
+      if (done) return;
+      tries += 1;
+      const btn = document.getElementById("mode");
+      const fieldset = btn ? btn.closest("fieldset") : null;
+      const locked = Boolean(btn && (btn.disabled || (fieldset && fieldset.disabled)));
+      if (btn && !locked) {
+        done = true;
+        const alreadyLive = btn.getAttribute("aria-pressed") === "true" || !/自己/.test(btn.textContent || "");
+        if (!alreadyLive) {
+          btn.click();
+          setTimeout(fitLayout, 100);
+        }
+        return;
+      }
+      if (tries < 25) setTimeout(autoClickMode, 80);
+    };
+    setTimeout(autoClickMode, 100);
+  }
+
+  window.addEventListener("message", (ev) => {
+    const d = ev.data;
+    if (!d || d.type !== "xiaxia-cmd") return;
+    if (d.cmd === "query-state") { fitLayout(); return; }
+    if (hasNativeBridge) return;
+    if (d.cmd === "toggle-mode") {
+      const btn = document.getElementById("mode");
+      if (btn) btn.click();
+    } else if (d.cmd === "set-mode") {
+      const btn = document.getElementById("mode");
+      const wantLive = d.value === "live";
+      if (btn && (btn.getAttribute("aria-pressed") === "true") !== wantLive) btn.click();
+    } else if (d.cmd === "toggle-sound") {
+      const btn = document.getElementById("sound");
+      if (btn) btn.click();
+    } else if (d.cmd === "restart") {
+      const btn = document.getElementById("restart") || document.getElementById("reset");
+      if (btn) btn.click();
+    }
+    setTimeout(reportState, 80);
+  });
+
+  window.addEventListener("resize", fitLayout, { passive: true });
+  document.addEventListener("click", () => setTimeout(fitLayout, 60), true);
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      fitLayout();
+      setTimeout(fitLayout, 180);
+      setTimeout(fitLayout, 520);
+    });
+  } else {
+    fitLayout();
+    setTimeout(fitLayout, 180);
+    setTimeout(fitLayout, 520);
+  }
+})();
+
+</script>
+</body>
+</html>

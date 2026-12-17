@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>棱镜光谱 · 粒子实验室</title><link rel="icon" href="data:,"><style>
+*{box-sizing:border-box}
+:root{--font:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;--paper:#fff;--ink:#18283f;--muted:#617084;--line:#b5c5ce;--accent:#225ccc;--on:#fff;--soft:#e9efff;--radius:22px;--r:12px;--shadow:0 15px 40px #1232;--ease:cubic-bezier(.22,.84,.25,1);--x:25%;--y:10%}
+html,body{margin:0}
+body{font:clamp(12px,3.2vw,15px)/1.42 var(--font);color:var(--ink);background:var(--bg,#dce8f2);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,input,textarea,select{font:inherit;color:inherit;background:transparent;border:0;min-width:0;padding:0;accent-color:var(--accent)}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+button:disabled{cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#stage{display:grid;min-height:100vh;min-height:100dvh;place-items:center;isolation:isolate}
+.panel{width:min(88vw,390px);padding:clamp(12px,4.2vw,22px);border-radius:var(--radius);background:var(--paper);box-shadow:var(--shadow);border:1px solid var(--rim,transparent);position:relative}
+.btn{padding:.65em 1em;background:var(--soft);color:var(--ink);border-radius:var(--r);font-weight:600;transition:scale .24s var(--ease),box-shadow .24s,filter .24s}
+.btn.primary{background:var(--accent);color:var(--on)}
+.btn:active:not(:disabled){scale:.955}
+.row,.spread{display:flex;align-items:center;gap:8px}
+.spread{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:10px}
+.muted{color:var(--muted)}
+.tiny{font-size:.82em}
+@media(hover:hover){.btn:hover:not(:disabled){filter:brightness(1.065)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+:root{--bg:#0b0e1d}
+
+
+</style><style>
+
+    #stage canvas:focus-visible{outline:2px solid #a8bcff;outline-offset:-5px}
+    #stage .pauseFx{position:absolute;right:max(9px,env(safe-area-inset-right));bottom:max(9px,env(safe-area-inset-bottom));width:44px;height:44px;display:grid;place-items:center;color:white;opacity:.64;border-radius:50%}
+    #stage .pauseFx:before{content:'';position:absolute;inset:5px;border-radius:50%;background:#15233394;border:1px solid #ffffff4d}
+    #stage .pauseFx:after{content:'';position:relative;box-sizing:border-box;width:10px;height:12px;border:3px solid;border-width:0 3px}
+    #stage .pauseFx[data-stop=true]:after{width:0;height:0;border:7px solid transparent;border-left:11px solid white;transform:translateX(5px)}
+    #stage .pauseFx:is(:focus-visible,:hover,[data-stop=true]){opacity:1}
+    #stage .pauseFx:active{scale:.94}
+    
+</style>
+</head>
+<body><main id="stage" aria-label="棱镜光谱 · 粒子实验室"></main><script>
+"use strict";
+
+
+// 各案例使用相同逻辑尺寸，在不同宽高比下扩展画布而不拉伸主体。
+function particleStage(root,color,label,compose,steps){
+  const canvas=document.createElement('canvas')
+  canvas.dataset.test=''
+  canvas.dataset.pulse='0'
+  canvas.tabIndex=0
+  canvas.setAttribute('role','button')
+  canvas.setAttribute('aria-label',label+' 聚焦后按 P 暂停或继续。')
+  canvas.setAttribute('aria-keyshortcuts','P')
+  canvas.style.cssText=`position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;background:${color}`
+  root.replaceChildren(canvas)
+  const g=canvas.getContext('2d',{alpha:false})
+  const motion=matchMedia('(prefers-reduced-motion: reduce)')
+  canvas.dataset.paused=String(motion.matches)
+  let seed=77177
+  const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+  const list=(n,fn)=>Array.from({length:n},(_,i)=>fn(i))
+  const {sin,cos,PI,abs,sqrt,exp,hypot,pow}=Math, tau=PI*2
+  const clip=(n,a=0,b=1)=>Math.max(a,Math.min(b,n))
+  const mix=(a,b,t)=>a+(b-a)*t
+  const clear=c=>{g.fillStyle=c;g.fillRect(-S.w-1,-S.h-1,2*S.w+2,2*S.h+2)}
+  function dot(x,y,r,c){
+    if(c)g.fillStyle=c
+    g.beginPath(); g.arc(x,y,r,0,tau);g.fill()
+  }
+  function line(x,y,x1,y1,c,r=1){
+    g.strokeStyle=c;g.lineWidth=r;g.beginPath();g.moveTo(x,y);g.lineTo(x1,y1);g.stroke()
+  }
+  function haze(x,y,r,c){
+    const grad=g.createRadialGradient(x,y,0,x,y,r)
+    grad.addColorStop(0,c)
+    grad.addColorStop(1,c.slice(0,7)+'00')
+    g.fillStyle=grad
+    g.fillRect(x-r,y-r,r*2,r*2)
+  }
+  // 只有少数高亮点叠加离屏生成的柔光纹理，避免每一粒尘埃都计算模糊。
+  const glows=new Map()
+  function glow(x,y,r,c){
+    if(!glows.has(c)){
+      const sprite=document.createElement('canvas')
+      sprite.width=sprite.height=96
+      const h=sprite.getContext('2d')
+      const grad=h.createRadialGradient(48,48,0,48,48,48)
+      ;['ff','82','3f','12','00'].forEach((a,i)=>grad.addColorStop([0,.09,.21,.55,1][i],c+a))
+      h.fillStyle=grad; h.fillRect(0,0,96,96)
+      glows.set(c,sprite)
+    }
+    g.drawImage(glows.get(c),x-r,y-r,r*2,r*2)
+  }
+  function sky(n=170){
+    const stars=list(n,()=>[2*rand()-1,2*rand()-1,rand()**3+.15,rand()*tau])
+    return ({w,h,t},c='#effaff')=>{
+      g.fillStyle=c
+      for(const [x,y,r,a] of stars){
+        g.globalAlpha=.25+.22*sin(a+t*1.4)
+        dot(x*w,y*h,r)
+      }
+      g.globalAlpha=1
+    }
+  }
+  const S={x:0,y:0,tx:0,ty:0,px:0,py:0,t:0,age:100,count:0,down:false,inside:false,still:motion.matches,w:240,h:150}
+  // 在按下的位置绘制短暂反馈，沿用每类作品的色温和运动方向。
+  const cue='prism', tint='#a8bcff'
+  function respond(){
+    if(!S.count||S.age>.72||S.still)return
+    const p=S.age/.72, r=5+31*(1-(1-p)**3)
+    g.save()
+    g.translate(S.px,S.py)
+    g.globalAlpha=.74*(1-p)**1.65
+    if(cue==='wave'){
+      g.strokeStyle=tint;g.lineWidth=.9
+      for(const k of [1,.67]){g.beginPath();g.ellipse(0,0,r*k,r*k*.7,0,0,tau);g.stroke()}
+    }else{
+      const orbit=cue==='orbit',fan=cue==='fan',air=cue==='air'
+      for(let i=0;i<(air?7:12);i++){
+        const a=i*2.39996+(orbit?p*3:0),m=.51+.44*abs(sin(i*21.4))
+        const x=cos(a)*r*m+(air?p*14:0), y=sin(a)*r*m-(air?p*34:0)
+        if(orbit||air){dot(x,y,.7+m*.65,tint);if(!(i%3))glow(x,y,5,tint)}
+        else if(fan)line(x,y,x*1.25,y*1.25,tint,.9)
+        else if(!(i%2)){line(x-2,y,x+2,y,tint);line(x,y-2,x,y+2,tint)}
+      }
+    }
+    g.restore()
+  }
+  const paint=compose({g,list,rand,sin,cos,abs,PI,tau,exp,sqrt,hypot,pow,clip,mix,clear,dot,haze,line,glow,sky})
+  let stillStep=0,frame=0,visible=true,last=0,scale=1,paused=motion.matches
+  function draw(){
+    g.setTransform(scale,0,0,scale,canvas.width/2,canvas.height/2)
+    g.save()
+    clear(color)
+    paint(S)
+    g.restore()
+    respond()
+  }
+  function tick(now){
+    frame=0
+    if(!canvas.isConnected||document.hidden||!visible||S.still)return
+    const dt=last?clip((now-last)*.001,0,.05):0
+    last=now
+    S.t+=dt; S.age+=dt
+    S.x=mix(S.x,S.tx,1-exp(-dt*10))
+    S.y=mix(S.y,S.ty,1-exp(-dt*10))
+    draw()
+    frame=requestAnimationFrame(tick)
+  }
+  function sync(){
+    cancelAnimationFrame(frame);frame=0;last=0
+    S.still=paused
+    if(!document.hidden&&visible){
+      draw()
+      if(!S.still)frame=requestAnimationFrame(tick)
+    }
+  }
+  const resize=new ResizeObserver(()=>{
+    const b=canvas.getBoundingClientRect(), d=Math.min(2,devicePixelRatio||1,Math.sqrt(3600000/Math.max(1,b.width*b.height)))
+    if(!b.width||!b.height)return
+    canvas.width=Math.max(1,Math.round(b.width*d));canvas.height=Math.max(1,Math.round(b.height*d))
+    scale=Math.min(canvas.width/(b.width<b.height*.81?414:434),canvas.height/300)
+    S.w=canvas.width/scale/2; S.h=canvas.height/scale/2
+    sync()
+  })
+  const observer=new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()})
+  resize.observe(canvas); observer.observe(canvas)
+  document.addEventListener('visibilitychange',sync)
+  const pauseButton=document.createElement("button")
+  pauseButton.className="pauseFx"
+  if(new URLSearchParams(location.search).get('card')!=='1')root.append(pauseButton)
+  function announce(){
+    pauseButton.dataset.stop=String(paused)
+    pauseButton.title=paused?'继续播放':'暂停动画'
+    pauseButton.setAttribute('aria-label',pauseButton.title)
+    canvas.setAttribute('aria-keyshortcuts','P ArrowUp ArrowDown ArrowRight ArrowLeft Home Enter Space')
+    canvas.setAttribute('aria-label',label+' 方向键移动，回车触发，Home 回正，P 暂停或继续。')
+  }
+  pauseButton.onclick=()=>setPaused(!paused)
+  announce()
+  function setPaused(value){
+    paused=value;announce()
+    canvas.dataset.paused=String(paused)
+    canvas.dispatchEvent(new Event('particle-state'))
+    sync()
+  }
+  motion.addEventListener('change',()=>setPaused(motion.matches))
+  canvas.addEventListener('particle-toggle',()=>setPaused(!paused))
+  function locate(e){
+    const b=canvas.getBoundingClientRect()
+    S.inside=true
+    S.tx=((e.clientX-b.left)/b.width*2-1)*S.w
+    S.ty=((e.clientY-b.top)/b.height*2-1)*S.h
+    if(S.still){S.x=S.tx;S.y=S.ty;draw()}
+  }
+  canvas.addEventListener('pointermove',e=>{if(e.isPrimary!==false)locate(e)})
+  canvas.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;S.down=true;locate(e);if(canvas.hasPointerCapture&&!canvas.hasPointerCapture(e.pointerId))try{canvas.setPointerCapture(e.pointerId)}catch{}})
+  canvas.addEventListener('pointerup',e=>{if(e.isPrimary)S.down=false})
+  canvas.addEventListener('pointercancel',()=>{S.down=false;S.inside=false})
+  canvas.addEventListener('pointerleave',()=>{S.inside=false;S.tx=0;S.ty=0})
+  function trigger(e){
+    if(e.detail&&typeof e.clientX==='number')locate(e)
+    S.px=S.tx;S.py=S.ty
+    // 静态模式允许多次点击逐帧查看；按 P 暂停时保留当前帧。
+    if(S.still&&steps){
+      stillStep=(stillStep+1)%steps.length
+      S.age=steps[stillStep]
+    }else{
+      stillStep=0
+      S.age=S.still ? .38 : 0
+    }
+    canvas.dataset.pulse=String(++S.count)
+    draw()
+  }
+  canvas.addEventListener('click',trigger)
+  canvas.addEventListener('keydown',e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey)return
+    const dir={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowRight:[1,0],ArrowLeft:[-1,0],Home:[0,0]}[e.key]
+    if(dir){
+      e.preventDefault()
+      S.inside=true
+      const d=e.shiftKey?3:16
+      S.tx=e.key==='Home'?0:clip(S.tx+d*dir[0],-S.w*.92,S.w*.92)
+      S.ty=e.key==='Home'?0:clip(S.ty+d*dir[1],-S.h*.92,S.h*.92)
+      if(S.still){S.x=S.tx;S.y=S.ty;draw()}
+      return
+    }
+    if(e.key.toLowerCase()==='p'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.repeat){
+      setPaused(!paused)
+      return
+    }
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)trigger(e)}
+  })
+}
+
+
+function mount(render){const root=document.querySelector("#stage");const c={"styleId":"xs-particles","style":"粒子实验室","topic":"","items":[""]};render(root,c);}
+// {"name":"棱镜光谱","category":"cursors-particles","term":"","hint":"上下移动改变入射光的位置，点击让一束粒子脉冲经棱镜折射。","hex":"#0b0e1d"}
+mount((root)=>{
+  particleStage(root,"#0b0e1d","棱镜光谱。上下移动改变入射光的位置，点击让一束粒子脉冲经棱镜折射。", ({g,list,rand,sin,cos,exp,clip,haze,dot,line,glow,mix})=>{
+    const beams=['#fc6771','#ff9d54','#ffe376','#8be55a','#5bfbff','#6369ff','#af6cf8']
+    const mote=list(1250,i=>[Math.floor(rand()*7),rand(),rand(),rand()**3])
+    return ({t,w,x,y,age})=>{
+      haze(-45,10,194,'#2145686b')
+      const a=-17+y*.18, ix=(a+106)*-.555
+      const tri=[[-82,42],[-54,-9],[-24,-63],[0,-106],[17,-75],[84,45],[53,93],[-43,110]]
+      const glass=g.createLinearGradient(-80,0,89,97)
+      glass.addColorStop(0,'#b2faff26');glass.addColorStop(.55,'#846ad126');glass.addColorStop(1,'#5f64bb8e')
+      g.beginPath();tri.forEach(([u,v])=>g.lineTo(u,v));g.closePath()
+      g.fillStyle=glass;g.fill();g.lineWidth=1.2;g.strokeStyle='#94ccf9';g.stroke()
+      g.globalCompositeOperation='lighter'
+      for(let i=0;i<14;i++){
+        const p=i*.9
+        g.globalAlpha=.53/(1+i*.7)
+        line(-82+p,42-p,0,-106+p*2,'#bbddff',.65)
+        line(84-p,45-p,0,-106+p*2,'#b9b2fb',.58)
+        line(-82+p,42-p,84-p,45-p,'#c2d7fc',.65)
+        line(0,-106+p*2,-13-p,43,'#b6d5e3',.55)
+        line(-13-p,43,53-p,93-p,'#c3c3fa',.6)
+        line(-13-p,43,-43+p,110-p,'#93c9f1',.55)
+      }
+      const by=23+y*.45
+      g.globalAlpha=.95
+      line(-w,by,ix,a,'#f0f4ff',1.65)
+      line(-w,by,ix,a,'#5d77bf52',8)
+      glow(ix,a,29,'#99daff')
+      const ends=beams.map((c,i)=>{
+        const v=a+4+(i-3)*4, u=(v+106)*.555,b=v+(i-3)*(33+x*.035)+8
+        g.globalAlpha=.6;line(ix,a,u,v,c,.68)
+        g.globalAlpha=.68;line(u,v,w,b,c,.78)
+        g.globalAlpha=.28;line(u,v,w,b,c,4.4)
+        glow(u,v,24,c)
+        return [u,v,b]
+      })
+      for(const [i,j,k,r]of mote){
+        const p=(j+t*(.21+.12*r))%1
+        const [u,v,b]=ends[i]
+        const bright=exp(-(((p-age*.84)/.08)**2))
+        const z=(k-.5)*(6+32*p)
+        g.globalAlpha=clip(.32+.6*k+bright)
+        if(p<.31){
+          const h=p/.31
+          dot(mix(-w,ix,h),mix(by,a,h)+z*.4,.25+r+bright,'#f4f9ff')
+        }else{
+          const h=(p-.31)/.69
+          dot(mix(u,w,h),mix(v,b,h)+z,.3+r+bright*2,beams[i])
+        }
+      }
+    }
+  })
+})
+
+
+</script></body></html>

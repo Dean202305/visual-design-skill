@@ -65,6 +65,15 @@ def validate(root, profile="portable"):
         "resources/design-core/unslop/story.mjs",
         "resources/design-core/unslop/story-path.mjs",
     }
+    core = root / "resources/design-core"
+    manifest = core / "catalog.json"
+    try:
+        catalog = json.loads(manifest.read_text(encoding="utf-8"))
+        for name, item in catalog["files"].items():
+            if name.startswith("xiaxia-design/assets/") and item["source"] == "xiaxia-design":
+                permitted_resources.add("resources/design-core/" + name)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        return {"ok": False, "errors": ["Invalid design core catalog: " + str(error)]}
     for path in sorted(root.rglob("*")):
         if not path.is_file() or "__pycache__" in path.parts:
             continue
@@ -101,13 +110,11 @@ def validate(root, profile="portable"):
                 errors.append("Link escapes skill: " + relative + " -> " + value)
             elif not target.exists():
                 errors.append("Broken link: " + relative + " -> " + value)
-    core = root / "resources/design-core"
-    manifest = core / "catalog.json"
     if not manifest.is_file():
         errors.append("Missing design core catalog")
     else:
         try:
-            data = json.loads(manifest.read_text(encoding="utf-8"))
+            data = catalog
             if data["schema"] != 1 or not data["blueprints"]:
                 raise ValueError("Unsupported or empty catalog")
             for relative, item in data["files"].items():

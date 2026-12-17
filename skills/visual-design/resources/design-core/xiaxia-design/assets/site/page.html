@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; frame-src 'self' about:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>@@TITLE@@</title>
+<!--
+@@LICENSE@@
+-->
+<style id="skin">
+@@STYLE@@
+</style>
+@@TOOLS@@
+</head>
+<body>
+<noscript>这个离线页面需要用浏览器打开，并允许本地 JavaScript 运行。</noscript>
+<div id="app"></div>
+<dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+<div id="notice" role="status" aria-live="polite" hidden></div>
+<script id="data" type="application/json">@@DATA@@</script>
+<script id="engine">
+@@ENGINE@@
+</script>
+@@EDITOR@@
+</body>
+</html>

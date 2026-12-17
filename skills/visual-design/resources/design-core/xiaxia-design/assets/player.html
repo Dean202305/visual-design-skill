@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>__TITLE__</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:white;color-scheme:dark}
+body{margin:0;background:#113453;min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto}
+button{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none;border-radius:50%;transition:transform .22s,background .22s}
+button:hover{background-color:#ffffff24}
+button:active{transform:scale(.88)}
+button:focus-visible,input:focus-visible{outline:2px solid white;outline-offset:4px}
+svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#sea,#light{position:fixed;inset:0;width:100%;height:100%;z-index:-2}
+#light{z-index:-1;background:radial-gradient(ellipse at 50% 41%,transparent 26%,#0a162b14 65%,#040f2275 108%),linear-gradient(transparent 61%,#040e2019,#0616365e)}
+header,footer{display:flex;align-items:center;justify-content:space-between;padding:clamp(24px,4vw,50px) clamp(24px,5vw,82px);gap:20px}
+h1,h2,p{margin:0}
+h1{display:flex;align-items:center;gap:13px;font-weight:600;letter-spacing:.03em;font-size:21px;min-width:0;text-shadow:0 2px 16px #13214d55}
+h1 span,h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h1 svg{width:40px;height:40px;stroke-width:1.7;flex:none}
+.pill,.glass,.disc{position:relative;isolation:isolate;background:linear-gradient(137deg,#ffffff42,transparent 40%,#d4e6ff10 70%,#fff2),#314f741f;box-shadow:inset 0 2px 2px #fff6,inset 1px 0 2px #fff3,inset -1px -2px 3px #fff4,0 8px 24px #0b1c3c20;backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%)}
+.pill{padding:13px 21px;border-radius:28px;gap:9px;font-size:14px;font-weight:500}
+.pill svg{width:18px;height:18px}
+main{display:grid;place-items:center;padding:24px}
+.glass{--glint:22%;width:min(900px,94vw);border-radius:53px;padding:clamp(23px,3.5vw,43px);display:flex;gap:clamp(28px,4vw,60px);align-items:center;background:radial-gradient(ellipse at var(--glint) -27%,#ffffff4d,transparent 62%),linear-gradient(145deg,#d9ecff30,#1734532b 70%,#c4f3ff21),#13274440;box-shadow:inset 0 2px 3px #fff7,inset 1px 0 5px #fff4,inset -2px -2px 4px #d0eaff59,inset 2px 2px 19px #e4f7ff24,0 50px 90px -30px #0917366b,0 18px 40px -16px #081d3d4d;backdrop-filter:blur(32px) saturate(145%);-webkit-backdrop-filter:blur(32px) saturate(145%)}
+.glass:before,.pill:before,.disc:before,.art:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1.4px;background:linear-gradient(155deg,#fff 2%,#fff2 33%,#ffffffa1 49%,#ffffff10 70%,#fffd);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor}
+.art{width:42%;flex:none;aspect-ratio:1;position:relative;overflow:hidden;border-radius:30px;background:#244966;box-shadow:0 18px 35px -8px #07173282,0 3px 8px #0e203a36;transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.art canvas{display:block;width:100%;height:100%}
+.playing .art{transform:scale(1.025)}
+.info{flex:1;min-width:0;display:flex;flex-direction:column;gap:clamp(24px,3vw,38px);padding-right:1.4%}
+.track{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.track div{min-width:0}
+h2{font-size:clamp(32px,3.6vw,48px);letter-spacing:.06em;font-weight:600;line-height:1.22;filter:drop-shadow(0 1px 7px #2627471f)}
+p{font-size:16px;margin-top:9px;color:#ffffffe6;letter-spacing:.03em}
+#like{width:46px;height:46px}
+#like svg{width:27px;height:27px}
+#like[aria-pressed=true] svg{fill:#ff8c9e;color:#ff8c9e}
+.scrub{position:relative}
+#wave{width:100%;height:58px;display:block}
+#pos{position:absolute;top:0;left:0;opacity:0;width:100%;margin:0;height:58px;cursor:ew-resize;touch-action:none}
+.scrub:focus-within{outline:1px solid #fff7;outline-offset:5px;border-radius:10px}
+.times{display:flex;justify-content:space-between;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums;opacity:.88;margin-top:8px}
+.controls{display:flex;align-items:center;justify-content:space-between;margin:0 -9px}
+.controls button{width:44px;height:44px}
+.controls .disc{width:76px;height:76px;box-shadow:inset 0 2px 2px #fffa,inset 0 -1px 3px #fffe,0 8px 18px #1126454a;background:linear-gradient(140deg,#fff7,#def1ff29 68%,#fff6)}
+.disc svg{width:34px;height:34px;filter:drop-shadow(0 2px 5px #102c4f38)}
+#prev svg,#next svg{width:30px;height:30px}
+#loop[aria-pressed=true]{color:#a8ffea;background:#091f492c}
+footer{font-size:12px;letter-spacing:.17em;color:#fffC;font-weight:500;font-variant-numeric:tabular-nums}
+footer button{border-radius:16px;padding:8px;gap:5px;font-variant-numeric:tabular-nums;letter-spacing:.1em}
+footer button:before{content:"";height:4px;width:4px;border-radius:100%;background:#fff8}
+footer button.active:before{width:20px;background:white}
+#dots{display:flex;min-width:0;justify-content:flex-start;max-width:50%;overflow:auto}
+dialog{padding:24px;border-radius:32px;width:min(420px,90vw);border:1px solid #fff8;color:white;background:#172b45ba;backdrop-filter:blur(34px);-webkit-backdrop-filter:blur(34px);box-shadow:0 12px 62px #07173070}
+dialog::backdrop{background:#0b20424a}
+dialog>div:first-child{font-size:21px;font-weight:600;display:flex;align-items:center;justify-content:space-between;margin:0 6px 10px}
+#close{width:38px;height:38px}
+#songs{max-height:56vh;overflow:auto}
+#songs button{width:100%;justify-content:start;gap:14px;padding:16px;border-radius:15px}
+#songs button.active{background:#fffa; color:#172b45}
+#songs span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+#songs small{font-variant-numeric:tabular-nums;margin-left:auto}
+#toast{position:fixed;pointer-events:none;max-width:94vw;overflow:hidden;text-overflow:ellipsis;left:50%;transform:translateX(-50%);bottom:6vh;background:#12263aaa;backdrop-filter:blur(20px);border-radius:20px;padding:10px 22px;font-size:14px;white-space:nowrap}
+@media(max-width:760px){header,footer{padding:20px 6%}h1{font-size:18px;gap:8px}h1 svg{width:32px}.pill{padding:11px 16px;font-size:13px}.glass{flex-direction:column;width:min(90vw,394px);gap:25px;border-radius:40px;padding:24px}main{padding:5px 0}.art{width:min(100%,35svh);min-width:185px;border-radius:23px}.info{width:100%;gap:20px;padding:0}h2{font-size:30px}p{font-size:14px;margin-top:6px}.controls .disc{width:66px;height:66px}#wave,#pos{height:46px}.times{font-size:12px}footer{font-size:10px}.controls{margin:0 -7px}}
+.glass:after{content:"";position:absolute;inset:2px;border-radius:inherit;pointer-events:none;z-index:-1;background:radial-gradient(ellipse 50% 16% at var(--glint) 0,#ffffff55,transparent 93%),radial-gradient(ellipse 13% 40% at 0 80%,#9bccff3d,transparent),radial-gradient(ellipse 35% 15% at 87% 101%,#ffcfad52,transparent);box-shadow:inset 0 0 0 1px #11275718,inset 2px 1px 9px #effaff3d,inset -3px -2px 15px #95d6ff39}
+@media(max-width:760px) and (max-height:735px){header,footer{padding:11px 6%}.info,.glass{gap:16px}.glass{padding:20px}.art{width:min(100%,32svh)}}
+@media(max-height:735px){#toast{bottom:auto;top:15vh}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.playing .art{transform:none}}
+body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;min-height:100svh}
+header,footer{padding:clamp(14px,3.4vh,32px) clamp(20px,4vw,60px)}
+h1{font-weight:620;gap:12px;letter-spacing:.08em}
+h1 svg{width:38px}
+#light{background:linear-gradient(#07173e59,transparent 20%,transparent 56%,#000a2963),radial-gradient(ellipse at 50% 39%,transparent 40%,#020e3536)}
+main{align-items:end;padding:0 0 1vh;min-height:calc(50svh + 116px)}
+.glass{width:min(88vw,894px);max-width:112svh;gap:clamp(20px,3vw,42px);padding:clamp(19px,2.9vh,38px);border-radius:clamp(32px,4.5vh,49px);background:radial-gradient(ellipse at var(--glint) -40%,#ffffff38,transparent 76%),linear-gradient(156deg,#a5d3f452,transparent 52%,#8bdef31e),#08163169;backdrop-filter:saturate(135%) blur(26px);-webkit-backdrop-filter:saturate(135%) blur(26px)}
+.art{width:min(29svh,29%);border-radius:22px}
+h2{font-size:clamp(24px,4vh,38px);font-weight:620}
+.info{gap:clamp(9px,1.6vh,22px)}
+.track p{font-size:14px;margin-top:5px}
+#wave,#pos{height:clamp(38px,6vh,66px)}
+.controls .disc{width:clamp(49px,8vh,71px);height:clamp(49px,8vh,71px)}
+.disc svg{width:29px;height:29px}
+.times{margin-top:2px}
+#like{background-color:#ffffff0c}
+.scrub:focus-within{outline:none}
+.scrub:has(:focus-visible){outline:2px solid #fffc;outline-offset:4px}
+#pos{border-radius:12px}
+footer{padding-top:1vh;padding-bottom:2.5vh}
+.scrub:after{position:absolute;content:'';left:clamp(0px,var(--q,0%),100%);top:calc((100% - 20px)/2);width:16px;height:16px;transform:translate(-50%,-50%);border-radius:50%;border:1px solid #fffffff2;background:#ffffffbf;pointer-events:none;box-shadow:0 0 0 5px #fffa4c22,0 0 18px #ffd18675;transition:width .18s,height .18s}
+.scrub:active:after{width:25px;height:25px}
+#like[aria-pressed=true]{background:#ff819626}
+@media(max-width:760px){.info{width:auto;gap:10px;padding:0}.glass{flex-direction:row;max-width:none}.art{min-width:0;width:28%}}
+@media(max-width:660px){header{padding:16px 5%}h1{font-size:17px}.pill{font-size:12px;padding:11px 15px}main{min-height:calc(46svh + 216px)}.glass{padding:19px 22px 17px;width:min(91vw,460px);gap:10px;border-radius:31px;display:block}.art{position:absolute;top:18px;left:20px;width:64px;height:64px;border-radius:13px}.track{padding-left:76px;height:63px}.track p{font-size:12px}h2{font-size:24px}.controls{margin:0 -5px}.controls .disc{width:54px;height:54px}.info{gap:13px}#wave,#pos{height:44px}.times{font-size:11px}}
+@media(max-width:365px){.glass{padding:14px}.art{left:15px;top:14px;width:56px;height:56px}.track{padding-left:67px;height:56px}.controls .disc{width:48px;height:48px}.info{gap:7px}h1{gap:4px}.track p{font-size:11px}#like{width:38px;height:38px}}
+@media(max-height:600px) and (min-width:661px){.glass{width:min(93vw,670px);max-width:none;padding:14px 22px}.art{width:24%}.info{gap:5px}header,footer{padding-block:10px}main{min-height:calc(44svh + 144px)}}
+
+@media(min-width:661px) and (max-height:810px){.glass{max-width:min(93vw,119svh)}}
+@media(max-width:365px) and (max-height:609px){main{min-height:calc(45svh + 177px)}}
+@media(min-width:761px) and (min-height:650px){main{padding-bottom:2.9vh}}
+</style>
+<canvas id="sea" aria-hidden="true"></canvas><div id="light"></div>
+<header><h1><svg viewBox="0 0 34 34"><path d="M2 17q5-14 14 0t16 0M2 23q5-14 14 0t16 0M2 11q5-14 14 0t16 0"/></svg><span>__TITLE__</span></h1><button id="load" class="pill"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>导入音乐</button><input id="file" type="file" accept="audio/*" multiple hidden></header>
+<main><section class="glass">
+<div class="art"><canvas id="cover" width="900" height="900" aria-label="专辑封面"></canvas></div>
+<div class="info">
+<div class="track"><div aria-live="polite"><h2 id="name"></h2><p id="artist"></p></div><button id="like" aria-label="收藏本曲" aria-pressed="false"></button></div>
+<div class="scrub"><canvas id="wave"></canvas><input type="range" id="pos" min="0" max="1000" step="1" value="0" aria-label="播放进度"><div class="times"><span id="now">0:00</span><span id="duration"></span></div></div>
+<div class="controls"><button id="loop" aria-label="单曲循环" aria-pressed="false"></button><button id="prev" aria-label="上一首"></button><button id="play" class="disc" aria-label="播放"></button><button id="next" aria-label="下一首"></button><button id="list" aria-label="播放列表"></button></div></div>
+</section></main>
+<footer><span id="count"></span><div id="dots"></div><span id="type">ORIGINAL</span></footer>
+<dialog id="queue"><div>播放列表<button id="close" aria-label="关闭"></button></div><div id="songs"></div></dialog>
+<div id="toast" hidden role="status"></div>
+<script>
+const $=id=>document.getElementById(id), TAU=Math.PI*2, sin=Math.sin,cos=Math.cos,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const icons={like:'M20.8 4.8c-2.2-2.2-5.6-2.1-7.7 0L12 6 10.8 4.8a5.4 5.4 0 0 0-7.7 7.7L12 21l8.8-8.5a5.4 5.4 0 0 0 0-7.7Z',loop:'M17 2l4 4-4 4M21 6H7a4 4 0 0 0-4 4v1m4 11-4-4 4-4m-4 4h14a4 4 0 0 0 4-4v-1',list:'M3 5h18M3 12h10M3 19h10M17 10l5 5-5 5z',play:'M6 4Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z',pause:'M5 4h5v16H5zM14 4h5v16h-5z',prev:'M11 5L2 12l9 7ZM21 5l-9 7 9 7Z',next:'M3 5l9 7-9 7ZM13 5l9 7-9 7Z',close:'M6 6l12 12M6 18L18 6'};
+function icon(id,key=id){$(id).innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path '+(['play','pause','prev','next'].includes(key)?'fill="currentColor" ':'')+'d="'+icons[key]+'"/></svg>';$(id).title=$(id).getAttribute('aria-label')}
+for(let i of Object.keys(icons))if($(i))icon(i);
+const songs=[
+ {title:'潮汐',bpm:78,root:50,pal:['#234787','#719ad0','#f1b4a6','#ffcc94','#597ba7','#0b315b','#051534']},
+ {title:'青屿',bpm:88,root:53,pal:['#073e57','#36a8af','#9addce','#fef2ad','#36a5a6','#10566b','#042638']},
+ {title:'月白',bpm:70,root:48,pal:['#211c51','#5756a9','#bf9fe2','#ffd3c9','#736bc2','#312e74','#0e153a']}
+];
+let index=0,t=0,playing=false,repeat=false,source,ac,started,toastTimer,buf,levels=[];
+let liked=[];try{liked=JSON.parse(localStorage.getItem('tides-liked-v1')||'[]');if(!Array.isArray(liked))liked=[]}catch{}
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function rng(seed){return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)}
+function hex(c,v){return c+Math.round(clamp(v,0,1)*255).toString(16).padStart(2,'0')}
+// 日落邮局。乐曲进度控制大气、潮线、星群和月相。山体与雾层在改尺寸时重新生成。
+const sea=$('sea'),sky=document.createElement('canvas'),stars=document.createElement('canvas'),clouds=document.createElement('canvas')
+const easeBetween=(a,b,x)=>{let z=clamp((x-a)/(b-a),0,1);return z*z*(3-2*z)}
+const lerp=(a,b,x)=>a+(b-a)*x
+function blend(a,b,t){
+ const p=parseInt(a.slice(1),16),q=parseInt(b.slice(1),16)
+ return '#'+[16,8,0].map(s=>Math.round(lerp(p>>s&255,q>>s&255,t)).toString(16).padStart(2,'0')).join('')
+}
+function bgFade(c,y0,y1,colors){
+ const g=c.createLinearGradient(0,y0,0,y1)
+ colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g
+}
+function corona(c,x,y,r,color,opacity){
+ let g=c.createRadialGradient(x,y,0,x,y,r)
+ for(let i=0;i<=10;i++){const t=i/10;g.addColorStop(t,hex(color,opacity*(1-t)**2))}
+ c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)
+}
+let land=[],waves=[],foam=[],horizon=0,night=0,lastDraw=-1
+function scene(){
+ let scale=Math.min(devicePixelRatio||1,2050/innerWidth,1650/innerHeight)
+ const w=sea.width=Math.round(innerWidth*scale),h=sea.height=Math.round(innerHeight*scale)
+ horizon=Math.floor(h*(innerWidth<=660?.392:.426))
+ const H=horizon, r=rng(20261214+index*479)
+ sky.width=w;sky.height=H+1
+ stars.width=w;stars.height=H+1
+ let a=stars.getContext('2d')
+ for(let i=0;i<5200;i++){
+   let x=r()*w,y=r()*H,z=r(),j=1
+   if(i<3150){
+    y=(r()*1.7-.3)*H
+    x=w*(.46+.34*y/H+.045*sin(y/H*4)+(r()+r()+r()-1.5)*.28)
+    j=.5
+   }
+   const rad=Math.max(.4,(.18+Math.pow(z,9)*1.4)*Math.min(2,scale))*j
+   if(rad>1.26)corona(a,x,y,rad*4.3,'#b7e6ff',.57)
+   a.fillStyle=hex(i%5?'#cce8ff':'#ffe5c3',r()*.73+.18)
+   a.beginPath();a.arc(x,y,rad,0,TAU);a.fill()
+ }
+ // 固定噪声种子绘制多尺度彩云，形状在推拉进度时保持连续。
+ const C=clouds.width=620,D=clouds.height=240,cloud=clouds.getContext('2d'),im=cloud.createImageData(C,D)
+ const cells=Float32Array.from({length:65536},()=>r())
+ function noise(x,y){
+  const i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j,u=a*a*(3-2*a),v=b*b*(3-2*b),k=(i+j*256)&65535
+  return lerp(lerp(cells[k],cells[(k+1)&65535],u),lerp(cells[(k+256)&65535],cells[(k+257)&65535],u),v)
+ }
+ for(let y=0;y<D;y++)for(let x=0;x<C;x++){
+   let v=y/D,u=x/C,g=0,f=1
+   for(let n=0;n<6;n++){g+=noise(f*(u*3.6+2),f*(v*9+u+cos(u*6)*.49+2))*.49/f;f*=1.92}
+   let k=4*(x+y*C),p=easeBetween(.41,.64,g)*Math.sin(Math.PI*v)**.8
+   im.data[k]=255;im.data[k+1]=185+56*v;im.data[k+2]=146+45*v;im.data[k+3]=Math.floor(215*p)
+ }
+ cloud.putImageData(im,0,0)
+ land=[]
+ for(let j=0;j<8;j++){
+   let path=new Path2D(),a=r()*4,b=r()*4
+   path.moveTo(0,H+2)
+   for(let i=0;i<=w;i++){
+     let u=i/w,side=j%2?1-u:u,edge=.31+j*.062
+     let z=clamp((side-edge)*2.45,0,1),v=.38*noise(8*u,a)+.15*noise(32*u,b)+.06*noise(88*u,a)+.033*noise(244*u,b)+.021*r()
+     let y=H-H*z*(.27+.15*sin(8*u+a)+v)*(.75-.04*j)
+     if(j>4)y=lerp(y,H,z*.25)
+     let gate=easeBetween(.018,.19,Math.abs(u-.545));y=H-(H-y)*gate*(innerWidth<=660?.67:.85);path.lineTo(i,y)
+   }
+   path.lineTo(w,H+2);path.closePath();land.push(path)
+ }
+ foam=Array.from({length:2600},()=>[r(),r()+r()-1,r()*TAU,r()*1.6+.4])
+ waves=[];for(let v=0;v<h-H;v+=Math.max(1,Math.floor(1+v/h*7))){
+   const d=v/(h-H)
+   waves.push([v,d,Math.max(1,Math.floor(1+v/h*7)),r()*TAU])
+ }
+ lastDraw=-1;water(0)
+}
+function water(ms){
+ if(!buf||!sea.width)return
+ const c=sea.getContext('2d'),ctx=sky.getContext('2d'),w=sea.width,h=sea.height,H=horizon,k=ms*.001
+ const q=clamp(t/buf.duration,0,1),track=index%3
+ const golden=easeBetween(.015,.52,q),n=night=easeBetween(.485,.847,q)
+ const sunX=w*(.425+.234*q),sunY=H*(.497+q*.984)
+ const moonX=w*.635,moonY=H*(1.13-.805*easeBetween(.595,1,q))
+ let x=lerp(sunX,moonX,n),rr=Math.min(H*.164,w*.119),suns=['#ffae69','#c2f5d0','#ffc3b6'],light=blend(suns[track],'#b7ecff',n)
+ const palettes=[
+  ['#17418a','#659fda','#fec6a5','#ffc477','#ffd391','#1e5d8d','#05142b'],
+  ['#074a73','#35a8b7','#abe1ce','#ffe3a6','#b8eee2','#0c6684','#041b30'],
+  ['#333068','#9b7cbb','#ffa3ad','#ffddab','#e399c5','#643c79','#0e133b']]
+ const dusk=['#332862','#955179','#ff805a','#ffb046','#fc7548','#4d365a','#060e26']
+ const midnight=['#030724','#101951','#273d79','#cd7694','#5669a9','#1d3562','#040522']
+ let a=palettes[track].map((v,i)=>blend(blend(v,dusk[i],golden),midnight[i],n))
+ ctx.fillStyle=bgFade(ctx,0,H,a.slice(0,4));ctx.fillRect(0,0,w,H+1)
+ ctx.globalAlpha=(1-n)*.65+.12;ctx.drawImage(clouds,0,0,w,H);ctx.globalAlpha=1
+ ctx.globalCompositeOperation='screen'
+ corona(ctx,sunX,sunY,H*1.27,'#ff9258',.94*(1-n))
+ corona(ctx,sunX,sunY,rr*2.6,'#ffd580',.90*(1-n))
+ if(n>.01){
+  ctx.globalAlpha=n
+  corona(ctx,w*.59,H*.47,H*.84,'#536bb7',.56)
+  corona(ctx,w*.49,H*.22,H*.45,'#a35ebb',.23)
+  ctx.drawImage(stars,0,0)
+  // 流星的尾迹与天幕同步出现。
+  for(let i=0;i<3;i++){
+   let p=(k*.17+q*1.2+i*.407)%1;if(p>.25)continue
+   let u=p*4,bx=w*(.55+.19*i-.39*u),by=H*(.03+.63*u)
+   let l=H*.41,y2=by-l*.49,g=ctx.createLinearGradient(bx,by,bx+l,y2)
+   g.addColorStop(0,hex('#fefbff',Math.sin(u*Math.PI)));g.addColorStop(1,'#ccdfff00')
+   ctx.strokeStyle=g;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+l,y2);ctx.stroke()
+   corona(ctx,bx,by,8,'#fffbee',.7*Math.sin(u*Math.PI))
+  }
+  corona(ctx,moonX,moonY,H*.52,'#9accff',.65)
+  ctx.globalCompositeOperation='source-over'
+  ctx.fillStyle='#fff8dd';ctx.beginPath();ctx.arc(moonX,moonY,rr*.64,0,TAU);ctx.fill()
+  ctx.globalAlpha=1
+ }
+ ctx.globalCompositeOperation='source-over'
+ ctx.globalAlpha=1-n;ctx.fillStyle=bgFade(ctx,sunY-rr,sunY+rr,['#ffffef','#fff3ba',blend('#ffe695','#ff9a4b',golden)])
+ ctx.beginPath();ctx.arc(sunX,sunY,rr,0,TAU);ctx.fill();ctx.globalAlpha=1
+ // 太阳临近地平线时，云层遮掩少量弧面。
+ ctx.globalAlpha=.43*(1-n);ctx.drawImage(clouds,-w*.18,H*.39,w*1.36,H*.55);ctx.globalAlpha=1
+ land.forEach((path,i)=>{let stone=blend(blend(a[1],a[5],.62),a[6],i*.115);
+  let mist=blend(stone,a[3],.43-i*.053);
+  ctx.fillStyle=bgFade(ctx,H*.5,H,[stone,blend(stone,mist,.36),mist]);ctx.fill(path)})
+ if(n<1){
+  for(let j=0;j<5;j++){
+    let x0=w*(.14+.035*j+.032*Math.sin(k*.22+j*.1)),y0=H*(.41+.085*cos(.6*j+k*.16)),s=H*(.009+.003*(j%3)),height=s*(.35+.29*sin(k*4.5+j))
+    ctx.lineWidth=Math.max(1,s*.23);ctx.strokeStyle=hex('#081329',.8*(1-n))
+    ctx.beginPath();ctx.moveTo(x0-s,y0-height);ctx.quadraticCurveTo(x0-s*.25,y0-height*.9,x0,y0);ctx.quadraticCurveTo(x0+s*.3,y0-height*1.14,x0+s,y0-height);ctx.stroke()
+  }
+ }
+ c.drawImage(sky,0,0)
+ c.fillStyle=bgFade(c,H,h,[a[4],a[5],a[6]]);c.fillRect(0,H,w,h-H)
+ for(const [b,d,dy,p] of waves){
+   let off=sin(k*1.4+p+b*.044)*w*.044*(.027+d)+sin(p+k*.78)*w*.007
+   let y=clamp(H-1-b*.97+sin(p+k*1.7)*H*(.015+.14*d),0,H-1)
+   c.globalAlpha=.9*Math.exp(-3.17*d)
+   c.drawImage(sky,0,y,w,1,off-w*.048,H+b,w*1.096,dy)
+ }
+ c.globalAlpha=1
+ const strength=.16+.84*Math.max(1-easeBetween(.48,.68,q),easeBetween(.67,.93,q))
+ c.globalCompositeOperation='screen'
+ corona(c,x,H,H*.47,light,strength*.51)
+ for(const [d,j,p,f] of foam){
+   let z=(.007+.068*d)*w,y=H+h*.63*d*d,v=(.54+.46*sin(k*f+p))**3
+   if(v<.09)continue
+   const u=x+j*4.5*z+sin(k+p)*z*.29
+   const value=v*(.05+.88*Math.exp(-j*j*25)*strength)
+   c.fillStyle=hex(p>3?'#ffefd4':light,value)
+   c.fillRect(u,y,1+w*.014*d*(f*.7),.6+d*d*1.8)
+ }
+ c.globalCompositeOperation='source-over'
+ // 小帆船和海面倒影。播放、拖动和换曲始终遵循同一个进度。
+ const bx=w*(.255+.098*q),by=H+h*.053+sin(k*1.6)*.8,sz=Math.min(w*.00108,h*.00105)
+ c.save();c.translate(bx,by);c.scale(sz,sz);c.rotate(.028*sin(k*1.4))
+ function sail(){
+  c.fillStyle=blend('#fff7db','#beddf4',n);c.beginPath();c.moveTo(-2,-83);c.lineTo(-2,-6);c.lineTo(-35,-6);c.quadraticCurveTo(-14,-38,-2,-83);c.fill()
+  c.fillStyle=blend('#ffad62','#88a6d7',n);c.beginPath();c.moveTo(2,-68);c.lineTo(2,-6);c.lineTo(23,-6);c.fill()
+  c.fillStyle='#152239';c.beginPath();c.moveTo(-39,-4);c.lineTo(32,-4);c.lineTo(24,3);c.lineTo(-31,3);c.fill()
+ }
+ sail();c.scale(1,-.66);c.globalAlpha=.11;sail();c.restore()
+ const wake=rng(65535)
+ for(let m=0;m<105;m++){
+  let z=wake(),j=wake()
+  c.fillStyle=hex(j>.22?'#fff6dc':'#142349',.78*(1-z)*wake())
+  c.fillRect(bx+sz*(-10+(j-.5)*33+sin(3*m+k*1.4)*z*21),by+sz*(6+64*z),sz*(1+13*wake()),sz*1.32)
+ }
+ // 封面与大场景采用同一帧光照。只在进度变化时重绘封面。
+ if(Math.abs(lastDraw-q)>.001||lastDraw<0){
+  const art=$('cover'),acover=art.getContext('2d'),S=art.width
+  const region=Math.min(w,Math.floor(H*1.58)),startX=clamp(w*.445-region/2,0,w-region)
+  acover.drawImage(sea,startX,0,region,Math.floor(H*1.64),0,0,S,S)
+  acover.fillStyle=bgFade(acover,0,S,['#04122978','#21315100','#0b244400','#02081973']);acover.fillRect(0,0,S,S)
+  acover.fillStyle='#fff5e3';acover.font='italic 132px Georgia,serif';acover.textAlign='center';if(index<3)acover.fillText(['Tides','Isle','Luna'][index],450,171)
+  acover.font='500 18px system-ui';acover.fillText('S   O   U   N   D   S      O   F      T   H   E      S   E   A',450,842)
+  lastDraw=q
+ }
+}
+// 三首原创曲用柔和的电钢、低音与延迟声部实时生成。播放只在手势后开始。
+function compose(n){
+ const s=songs[n],rate=24000,beat=60/s.bpm,size=Math.ceil(beat*64*rate),b=new AudioBuffer({length:size,sampleRate:rate,numberOfChannels:2}),l=b.getChannelData(0),r=b.getChannelData(1),rand=rng(102+n);
+ const chords=[[0,4,7,11,14],[-3,0,4,7,11],[-7,-3,0,4,7],[-5,-1,2,7,9],[-8,-5,-1,2,7],[-10,-7,-3,0,4]];
+ const progression=[[2,3,4,1,2,3,0,0],[0,4,1,2,5,3,0,3],[1,2,0,3,1,2,5,3]][n],tune=[[14,16,19,23,21,19,16,14,11,14,16,12],[19,21,16,14,12,16,19,16,21,16,14,12],[16,19,23,26,23,19,16,14,19,16,12,11]][n];
+ function bell(start,pitch,gain,dur,pan,soft){
+  const freq=440*2**((s.root+pitch-69)/12),w=TAU*freq/rate,at=Math.floor(start*beat*rate),count=Math.min(size-at,Math.ceil(dur*rate)),k=Math.exp(-5/(dur*rate)),rise=Math.exp(-1/((soft?.12:.008)*rate));let a=1,o=1;
+  for(let i=0;i<count;i++){let x=w*i,v=gain*(1-o)*a*(sin(x)+.235*sin(x*2.002)+.075*a*sin(x*3.005)+.092*sin(x*1.004));l[at+i]+=v*(1-pan);r[at+i]+=v*(1+pan);a*=k;o*=rise}
+ }
+ for(let bar=0;bar<16;bar++){
+  let c=chords[progression[bar%8]],at=bar*4;
+  bell(at,c[0]-12,.173,3.92,0,true);
+  for(let j=0;j<4;j++)bell(at+j*.045,c[j],.067,4.2,j%2?.36:-.36,true);
+  [0,.5,1.5,2,2.5,3.5].forEach((v,i)=>{if(rand()>.17)bell(at+v,c[[0,2,3,4,2,3][i]],.071,1.58,rand()*.64-.32,false)});
+  if(bar%4!==3)[.01,1.48,2.54].forEach((v,i)=>{let p=tune[(bar*3+i)%12];bell(at+v,p,.122,2.23,.08,false);if(bar>=8)bell(at+v,p+12,.025,1.48,-.25,false)});
+  else bell(at+.5,c[2]+12,.122,3.5,-.1,false)
+ }
+ const dl=Math.round(beat*.75*rate),dr=Math.round(beat*1.5*rate);
+ for(let i=0;i<size;i++){if(i>dl)l[i]+=.22*r[i-dl];if(i>dr)r[i]+=.2*l[i-dr];let a=Math.min(1,(size-i)/rate/1.6);l[i]=Math.tanh(l[i]*1.45)*a;r[i]=Math.tanh(r[i]*1.45)*a}
+ return b
+}
+function notice(text){clearTimeout(toastTimer);$('toast').textContent=text;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,1800)}
+function clock(v){return Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0')}
+function updatePlay(){$('play').setAttribute('aria-label',playing?'暂停':'播放');icon('play',playing?'pause':'play');document.body.classList.toggle('playing',playing)}
+function stop(){if(source){source.onended=null;source.stop();source.disconnect();source=null}playing=false;updatePlay()}
+function start(){
+ if(!buf)return;
+ try{
+  ac??=new (window.AudioContext||window.webkitAudioContext)();
+  ac.resume().catch(()=>notice('请再点一次播放'));
+  if(t>=buf.duration)t=0;
+  source=ac.createBufferSource();source.buffer=buf;source.connect(ac.destination);source.start(0,t);started=ac.currentTime-t;playing=true;updatePlay();
+  source.onended=()=>{source=null;playing=false;t=0;if(repeat)start();else change(index+1,true)}
+ }catch{stop();notice('当前浏览器无法播放音频')}
+}
+function likeKey(){return songs[index].localKey||songs[index].title}
+function updateLiked(){let yes=liked.includes(likeKey());$('like').setAttribute('aria-pressed',yes);$('like').setAttribute('aria-label',yes?'取消收藏':'收藏本曲');$('like').title=$('like').getAttribute('aria-label')}
+function waveSize(){
+ let c=$('wave');c.width=c.clientWidth*2;c.height=c.clientHeight*2;levels=[];
+ if(!buf)return;
+ const data=buf.getChannelData(0),len=Math.round(c.clientWidth/5),span=data.length/len;
+ for(let i=0;i<len;i++){let a=0;for(let j=0;j<260;j++){let u=data[Math.floor((i+j/260)*span)];a+=u*u}levels.push(Math.sqrt(a/260))}
+ const mx=Math.max(...levels,.001);levels=levels.map(x=>x/mx);
+}
+function wave(){
+ if(!buf)return;
+ const c=$('wave'),ctx=c.getContext('2d'),w=c.width,h=c.height,q=t/buf.duration;
+ ctx.clearRect(0,0,w,h);ctx.lineCap='round';ctx.lineWidth=5.3;
+ levels.forEach((level,i)=>{let u=(i+.5)/levels.length,x=u*w,amp=(.06+level*.84)*h*.5;ctx.strokeStyle=u<=q?'#ffffff':'#ffffff88';ctx.beginPath();ctx.moveTo(x,h/2-amp);ctx.lineTo(x,h/2+amp);ctx.stroke()});
+ ctx.fillStyle='white';ctx.fillRect(clamp(w*q,0,w-4),0,4,h);$('now').textContent=clock(t);$('pos').parentElement.style.setProperty('--q',q*100+'%');$('pos').value=q*1000;$('pos').setAttribute('aria-valuetext',clock(t))
+}
+function buttons(){
+ $('dots').replaceChildren();$('songs').replaceChildren();
+ songs.forEach((s,i)=>{
+  for(let id of ['dots','songs']){
+   let b=document.createElement('button');b.setAttribute('aria-label','播放 '+s.title);if(i===index)b.className='active';
+   if(id==='songs'){let text=document.createElement('span'),dur=document.createElement('small');text.textContent=s.title;dur.textContent=clock(s.buf.duration);b.append(String(i+1).padStart(2,'0'),text,dur)}
+   b.onclick=()=>{$('queue').close();change(i,true)};$(id).appendChild(b)
+  }
+ })
+}
+function change(i,go=false){
+ stop();index=(i+songs.length)%songs.length;t=0;lastDraw=-1;
+ const s=songs[index];buf=s.buf;
+ $('name').textContent=s.title;$('name').title=s.title;$('artist').textContent=s.bpm?'夏夏 · 海岸来信':'本地音乐';
+ $('count').textContent=String(index+1).padStart(2,'0')+' / '+String(songs.length).padStart(2,'0');$('duration').textContent=clock(buf.duration);$('type').textContent=s.bpm?'ORIGINAL':'LOCAL';
+ if(go)start();
+ scene();buttons();
+ const row=$('dots'),active=row.children[index].getBoundingClientRect()
+ row.scrollLeft=active.left-row.getBoundingClientRect().left+(active.width-row.clientWidth)/2
+ waveSize();wave();updateLiked();
+ if(!reduced)$('cover').animate([{opacity:.47,transform:'scale(1.06)'},{opacity:1,transform:'scale(1)'}],{duration:480})
+}
+$('play').onclick=()=>{if(playing){t=ac.currentTime-started;stop();wave()}else start()};
+$('prev').onclick=()=>change(index-1,true);$('next').onclick=()=>change(index+1,true);
+$('pos').oninput=e=>{let go=playing;stop();t=Number(e.target.value)/1000*buf.duration;if(go)start();wave();if(!playing)water(reduced?0:performance.now())};
+$('loop').onclick=()=>{repeat=!repeat;$('loop').setAttribute('aria-pressed',repeat);notice(repeat?'单曲循环':'顺序播放')};
+$('like').onclick=()=>{let key=likeKey();liked=liked.includes(key)?liked.filter(v=>v!==key):[...liked,key];try{localStorage.setItem('tides-liked-v1',JSON.stringify(liked))}catch{}updateLiked();notice(liked.includes(key)?'已收藏':'已取消收藏')};
+$('list').onclick=()=>$('queue').showModal();$('close').onclick=()=>$('queue').close();$('queue').onclick=e=>{if(e.target===$('queue'))$('queue').close()};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+ const files=[...e.target.files];e.target.value='';if(!files.length)return;
+ if(songs.length>=12){notice('列表已满，最多 12 首');return}
+ $('load').disabled=true
+ const added=[],quota=Math.min(6,12-songs.length)
+ try{
+  ac??=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();notice('正在读取本地音乐')
+  for(const f of files.slice(0,quota)){
+   if(f.size>45*1024*1024)continue
+   try{
+    const b=await ac.decodeAudioData(await f.arrayBuffer())
+    added.push({title:f.name.replace(/\.[^.]+$/,'')||f.name,buf:b,localKey:'local:'+f.name+':'+f.size+':'+f.lastModified,pal:songs[(songs.length+added.length)%3].pal})
+   }catch{}
+  }
+  if(!added.length){notice('请使用不超过 45 MB 的可播放音频');return}
+  const first=songs.length;songs.push(...added);change(first,true)
+  notice('已导入 '+added.length+' 首'+(files.length>quota?'，本次最多 '+quota+' 首':added.length<files.length?'，部分文件不可用':'音乐'))
+ }catch{notice('当前浏览器无法导入音频')}
+ finally{$('load').disabled=false}
+};
+document.addEventListener('keydown',e=>{if($('queue').open||e.target.matches('button,input'))return;if(e.code==='Space'){e.preventDefault();$('play').click()}});
+$('pos').onpointerdown=()=>{if(playing){$('pos').dataset.restart='1';stop()}};
+function resumeDrag(){if($('pos').dataset.restart){delete $('pos').dataset.restart;if(!playing)start()}}
+window.addEventListener('pointerup',resumeDrag);window.addEventListener('pointercancel',resumeDrag);
+document.querySelector('.glass').onpointermove=e=>{if(!reduced){const rect=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty('--glint',(e.clientX-rect.left)/rect.width*100+'%')}};
+let resizeId;window.onresize=()=>{clearTimeout(resizeId);resizeId=setTimeout(()=>{scene();waveSize();wave()},90)};
+songs.forEach((s,i)=>s.buf=compose(i));change(0);
+let last=0;
+function animate(ms){if(ms-last>32){last=ms;if(!document.hidden && (!reduced || Math.abs(lastDraw-t/buf.duration)>.018))water(reduced?0:ms);if(playing){t=clamp(ac.currentTime-started,0,buf.duration);wave()}}requestAnimationFrame(animate)}requestAnimationFrame(animate);
+</script>
+</html>

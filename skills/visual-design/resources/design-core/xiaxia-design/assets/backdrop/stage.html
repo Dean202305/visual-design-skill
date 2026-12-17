@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动态背景</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#faf8f5;background:#090b11;font:14px system-ui,sans-serif}main{height:100svh;display:grid;place-content:center;overflow:hidden}canvas{width:min(100vw,177.77778svh);display:block;aspect-ratio:16/9}aside{position:fixed;inset:auto 0 12px;width:fit-content;max-width:calc(100vw - 24px);margin:auto;padding:9px;background:#0d101bdd;border:1px solid #fff2;backdrop-filter:blur(18px);border-radius:16px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;box-shadow:0 5px 24px #080e232e}input,select,button,label{background:#ffffff13;color:inherit;font:inherit;border:0;border-radius:9px;padding:9px;min-width:0}label{display:flex;align-items:center;gap:3px}button,select{cursor:pointer}option{color:#141623}button:hover{background:#ffffff3a}#save{background:#f1f2f6;color:#1a1d25;font-weight:600}button:disabled{opacity:.45}input[type=range]{width:76px;margin:0;padding:0;accent-color:#fff}input[type=text]{width:148px}input::placeholder{color:#d8dae7}output{min-width:30px}aside[hidden]{display:none}#notice{position:fixed;top:16px;left:50%;transform:translateX(-50%);padding:9px 14px;border-radius:14px;background:#0b0c16df;font-size:13px;pointer-events:none}#notice:empty{display:none}button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid #fda}
+@media(max-width:720px){main{padding-bottom:19svh}main:has(+aside[hidden]){padding:0}aside{font-size:12px;bottom:5px;gap:4px}select,input,button,label{padding:9px 6px}input[type=text]{width:98px}input[type=range]{width:69px}}
+</style>
+<main><canvas id="film" tabindex="0" role="button" aria-label="点击画面隐藏或恢复工具栏"></canvas></main>
+<aside><select id="scene" aria-label="题材"></select><select id="layout" aria-label="构图"></select><input type="text" id="word" maxlength="48" placeholder="可输入标题" aria-label="标题"><label>速度<input type="range" min=".1" max="3" step=".1" aria-label="速度" id="rate"><output></output></label><button id="pause">暂停</button><button id="hide">隐藏</button><button id="screen">放映</button><button id="save">存 4K PNG</button></aside>
+<div role="status" id="notice"></div>
+<script>
+'use strict'
+const cfg=@@CONFIG@@
+@@PAINT@@
+const el=id=>document.getElementById(id),film=el('film'),panel=document.querySelector('aside'),src=document.createElement('canvas')
+let t=2.21,last=0,stopped=matchMedia('(prefers-reduced-motion: reduce)').matches,timer
+function note(s){clearTimeout(timer);el('notice').textContent=s;if(s)timer=setTimeout(()=>el('notice').textContent='',2600)}
+function compose(canvas,sec){
+ const scale=canvas.width/W
+ if(src.width!==canvas.width){src.width=canvas.width;src.height=canvas.height}
+ let layer=src.getContext('2d',{alpha:false})
+ layer.setTransform(scale,0,0,scale,0,0);paint(layer,cfg.scene,sec)
+ g=canvas.getContext('2d',{alpha:false});g.setTransform(scale,0,0,scale,0,0)
+ const kind=cfg.layout
+ const frame=(x=0,y=0,w=W,h=H)=>g.drawImage(src,x,y,w,h)
+ function panelView(x,y,w,h,r=0){
+ g.save();g.beginPath();g.roundRect(x,y,w,h,r);g.clip();let z=max(w/W,h/H);frame(x+(w-W*z)/2,y+(h-H*z)/2,W*z,H*z);g.restore()}
+ function text(value,x,y,size,w,c='#fff',align='center'){
+ g.save();g.font='650 '+size+'px system-ui,sans-serif';g.fillStyle=c;g.textAlign=align;g.textBaseline='middle';g.shadowColor='#080a2055';g.shadowBlur=15*scale;g.fillText(value,x,y,w);g.restore()}
+ let tx=800,ty=453,tw=1310,c='#fff'
+ bg('#10151b','#232332')
+ if(kind==='full')frame()
+ if(kind==='left'){frame(341,0,1600,900);rect(0,0,1360,H,grad(0,0,1360,0,'#101525','#101525','#101525ae','#10152500'));tx=420;tw=700}
+ if(kind==='poster'){bg('#f7ead8','#ddd6c7');g.save();g.beginPath();g.arc(496,412,349,PI,TAU);g.lineTo(845,836);g.lineTo(147,836);g.closePath();g.clip();frame(-304,0);g.restore();ring(496,412,371,'#bca077',2,PI,TAU);dot(1194,286,48,'#bd4c31');line(982,590,1404,590,'#715647',2);tx=1194;tw=574;c='#372620'}
+ if(kind==='lake'){frame();for(let y=566;y<900;y+=3){let u=y-566,d=sin(y*.14+sec*1.8)*u*.061+8*sin(sec*3+y*.04);g.drawImage(src,0,(565-u)*scale,src.width,3*scale,-39+d,y,1678,3.15)}rect(0,566,W,334,grad(0,566,0,900,'#4b7ba044','#030d25bc'));rect(0,544,W,51,grad(0,544,0,595,'#e4fcff00','#e4fcff63','#e4fcff00'))
+ for(let i=0;i<116;i++){let y=566+334*pow(i/116,2),x=mod(i*738+39*sin(sec*.94+i),W);line(x,y,x+36+i*.64,y,'#f9feff32',1.4)};ty=343}
+ if(kind==='strip'){rect(0,0,W,H,'#110f13');for(let i=-1;i<3;i++){let x=mod(i*976+104+sec*30,3904)-976;frame(x,180,946,532)}for(let x=-80;x<1700;x+=66)for(let y of [71,795]){g.beginPath();g.roundRect(x+mod(sec*30,66),y,36,25,5);fill('#eee5ce')}ty=449}
+ if(kind==='triptych'){for(let i=0;i<3;i++){
+ let x=80+486*i,y=92+sin(sec*.42+i*2.09)*48
+ g.save();g.beginPath();g.roundRect(x,y,460,716,11);g.shadowColor="#000b";g.shadowBlur=24*scale;fill("#111");g.shadowBlur=0;g.clip()
+ frame(23,13,1554,874);g.restore();stroke("#fff7deba",2)
+ }}
+ if(kind==='vinyl'){frame();rect(0,0,W,H,'#070718bc');local(1020,450,sec*.21,()=>{g.save();g.beginPath();g.arc(0,0,383,0,TAU);g.clip();frame(-800,-450);g.restore();for(let i=114;i<383;i+=6)ring(0,0,i,'#02030b69',2);ring(0,0,383,'#fff8',2);for(let q of [.8,3.95]){for(let i=0;i<25;i++){g.globalAlpha=.015+.20*sin(i*PI/25);ring(0,0,246,'#ffffff',245,q+i*.014,q+(i+1)*.014)}}g.globalAlpha=1;dot(0,0,114,'#14141a');dot(0,0,16,'#fce8cb')});tw=490;tx=318}
+ if(kind==='kaleido'){frame();for(let i=0;i<12;i++)local(800,450,i*PI/6,()=>{g.beginPath();g.moveTo(0,0);g.lineTo(1120,-304);g.lineTo(1120,304);g.closePath();g.clip();if(i%2)g.scale(1,-1);frame(-692+73*sin(sec*.21),-516+33*sin(sec*.38),1960,1103)})}
+ if(kind==='tv'){bg('#4c3634','#151315');g.beginPath();g.roundRect(114,64,1372,772,84);fill(grad(0,100,0,780,'#eadcc4','#b59a7c'));panelView(158,108,1132,684,83);for(let y=180;y<382;y+=132){dot(1384,y,46,'#453d37');ring(1384,y,43,'#32261b',5);line(1384,y,1399,y-34,'#efdec2',6)}for(let y=442;y<757;y+=15)line(1332,y,1430,y,'#684129',6);tx=727;tw=960}
+ if(kind==='clock'){frame();g.save();g.translate(-50,-44);g.scale(.53,.53);dot(800,450,274,'#0e112598');ring(800,450,272,'#fff',5);for(let i=0;i<60;i++)local(800,450,i*TAU/60,()=>line(0,-254,0,i%5?-244:-231,'#eee',i%5?3:7));for(let [v,l,w] of [[sec/720+9.5,110,11],[sec/60+3,175,7],[sec,211,3]])local(800,450,v*TAU/60,()=>line(0,17,0,-l,w===3?'#ff5a39':'white',w));dot(800,450,10,'#fff');g.restore();tx=983;tw=920}
+ if(kind==='prism'){frame();for(let i=-1;i<10;i++){let x=i*184+45*sin(sec*.79);g.save();poly('#fff',x,0,x+96,0,x-193,900,x-289,900);g.clip();frame(-168+58*sin(sec*.59+i),-61+47*cos(sec*.42+i*3),1936,1022);rect(x-291,0,392,900,'#c9faff14');g.restore()}}
+ if(kind==='polaroid'){frame();rect(0,0,W,H,'#050914a1');local(800,450,.04*sin(sec*.44),()=>{rect(-543,-397,1086,794,'#fffbef');frame(-510,-361,1020,574);line(-374,356,374,356,'#bdae92',1)});ty=738;tw=826;c='#2c2b35'}
+ if(cfg.title){if(c==='#fff')glow(tx,ty,540,'#09091465')
+ const letters=Array.from(cfg.title),n=min(3,Math.ceil(letters.length/(tw<760?10:18))),size=min(78,tw/(letters.length/n))
+ for(let j=0;j<n;j++)text(letters.slice(Math.round(j*letters.length/n),Math.round((j+1)*letters.length/n)).join(''),tx,ty+size*1.18*(j-(n-1)*.5),size,tw,c)}
+}
+function update(){el('pause').textContent=stopped?'继续':'暂停';document.querySelector('output').value=cfg.speed+'×';document.title=cfg.title||cfg.scenes[cfg.scene];compose(film,t)}
+for(let key of ['scene','layout']){
+ let s=el(key);for(let [v,label] of Object.entries(cfg[key+'s']))s.add(new Option(label,v))
+ s.value=cfg[key];s.onchange=()=>{cfg[key]=s.value;update()}}
+el('word').value=cfg.title;el('word').oninput=e=>{cfg.title=e.target.value;update()}
+el('rate').value=cfg.speed;el('rate').oninput=e=>{cfg.speed=Number(e.target.value);update()}
+el('pause').onclick=()=>{stopped=!stopped;update()}
+function toggle(){panel.hidden=!panel.hidden;if(panel.hidden)document.activeElement?.blur();note('')}
+el('hide').onclick=film.onclick=toggle
+el('screen').onclick=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch{note('当前浏览器不支持全屏，可隐藏工具栏放映')}if(!panel.hidden)toggle()}
+document.onfullscreenchange=()=>{if(!document.fullscreenElement)panel.hidden=false;el('screen').textContent=document.fullscreenElement?'退出':'放映'}
+document.onkeydown=e=>{if(e.key==='Escape'){panel.hidden=false;return}
+if(e.target!==film&&e.target!==document.body)return
+if(e.key===' '){e.preventDefault();el('pause').click()}
+if(e.key==='Enter'||e.key.toLowerCase()==='h')toggle()}
+el('save').onclick=()=>{
+ el('save').disabled=true
+ try{let shot=document.createElement('canvas');shot.width=3840;shot.height=2160;compose(shot,t)
+ shot.toBlob(data=>{el('save').disabled=false;if(!data)return note('保存失败，请换用电脑端浏览器')
+ let url=URL.createObjectURL(data),a=document.createElement('a');a.href=url;a.download=cfg.scene+'-'+cfg.layout+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)},'image/png')
+ }catch{el('save').disabled=false;note('导出失败，请检查设备空间')}}
+function resize(){film.width=16*min(120,max(22,Math.round(film.clientWidth*min(2,devicePixelRatio)/16)));film.height=film.width*9/16;update()}
+window.onresize=resize;resize()
+function tick(now){if(!stopped&&!document.hidden){t+=min(.08,(now-last)/1000)*cfg.speed;compose(film,t)}last=now;requestAnimationFrame(tick)}
+requestAnimationFrame(tick)
+</script></html>
+

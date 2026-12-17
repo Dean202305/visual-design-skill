@@ -1,0 +1,167 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@@HEADING@@</title>
+<style>
+:root{color-scheme:light dark;--paper:#f6f7f9;--ink:#18202d;--hint:#606978;--line:#dfe3e8;--well:#e7ebf0;--accent:#244ddb;--card:#fff;--shade:#151e3412}
+@media(prefers-color-scheme:dark){:root{--paper:#12151a;--ink:#f3f5f8;--hint:#adb6c3;--line:#363c48;--well:#242b38;--accent:#b1c7ff;--card:#1c2028;--shade:#0003}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+main{width:min(94%,1270px);margin:auto;padding:0 0 60px}
+header,nav,section,button,.row,.actions,footer{display:flex;align-items:center}
+header,nav,.row,footer{justify-content:space-between;gap:12px}
+header{padding:28px 0 8px}
+h1,h2,p{margin:0}
+h1{font-weight:730;line-height:1.25;letter-spacing:-.03em;font-size:clamp(28px,3vw,46px);overflow-wrap:anywhere}
+#count,footer,p{color:var(--hint);font-size:13px}
+#count{white-space:nowrap}
+nav{position:sticky;top:0;z-index:3;background:var(--paper);padding:14px 0 16px}
+button,select{cursor:pointer;background:none;border:0;color:inherit;font:inherit;font-size:14px;border-radius:9px;min-height:38px;padding:0 13px;justify-content:center;gap:6px;white-space:nowrap;touch-action:manipulation}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:hover:not(:disabled){background:var(--well)}
+section{border-radius:11px;padding:3px;background:var(--well)}
+section button{color:var(--hint);font-weight:560}
+section button[aria-pressed=true]{color:var(--ink);background:var(--card);box-shadow:0 1px 4px var(--shade)}
+svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}
+.actions{gap:6px}
+.actions button,select{background:var(--card);border:1px solid var(--line);min-height:42px;max-width:100%}
+.actions button{width:43px;padding:0}
+select{width:clamp(164px,22vw,260px);text-overflow:ellipsis}
+option{background:var(--card);color:var(--ink)}
+#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+#list.single{grid-template-columns:1fr;max-width:1020px;margin:auto}
+article{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 4px 12px -8px var(--shade);scroll-margin-top:88px}
+article:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+iframe{display:block;width:100%;border:0;background:var(--well);aspect-ratio:1.89;min-height:284px}
+.single iframe{aspect-ratio:1.8;min-height:350px;max-height:65svh}
+.row{padding:14px 16px}
+.row>div{min-width:0}
+.row>button{font-size:13px;padding:0 10px;border:1px solid var(--line);flex:none}
+h2{display:flex;align-items:baseline;gap:10px;font-size:17px;letter-spacing:-.015em;overflow-wrap:anywhere}
+small{color:var(--accent);font:600 13px ui-monospace,monospace}
+p{margin-top:3px;overflow-wrap:anywhere}
+footer{padding-top:18px;flex-wrap:wrap}
+footer button{font-size:13px;color:var(--accent);padding-inline:4px}
+#progress{min-width:58px;text-align:center;font:600 13px ui-monospace,monospace}
+@media(max-width:775px){
+main{width:94%}header{padding:18px 3px 0}
+#list{grid-template-columns:1fr;gap:13px}
+article{border-radius:14px}
+iframe{min-height:294px}
+.single iframe{min-height:clamp(315px,57svh,560px)}
+nav{padding:10px 0;gap:5px}
+section{flex:none}
+section button{padding:0 9px;font-size:13px}
+section button svg,#progress{display:none}
+.actions{min-width:0;gap:4px}
+.actions button{width:36px;flex:none}
+select{min-width:0;max-width:218px;width:100%;padding:0 4px;font-size:13px}
+.row{padding:12px;gap:6px}
+.row>button{font-size:12px;padding:0 8px;min-height:40px}
+h2{font-size:16px;gap:6px}
+p{font-size:12px}
+}
+@media(max-width:369px){section button{padding-inline:7px}.actions{gap:2px}.actions button{width:33px}.row>button svg{display:none}}
+</style></head>
+<body><main>
+<header><h1>@@HEADING@@</h1><span id="count"></span></header>
+<nav aria-label="对比工具栏">
+<section aria-label="浏览方式">
+<button id="multi" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>并排看</button>
+<button id="one" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/></svg>逐个试</button>
+</section>
+<div class="actions">
+<select id="jump" aria-label="按编号或名称定位"></select>
+<button id="prev" aria-label="上一组"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<span id="progress" role="status"></span>
+<button id="next" aria-label="下一组"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+</nav>
+<div id="list"></div>
+<footer><span id="range" aria-live="polite"></span><span>保存单件导出原始示例</span><button id="top">回到顶部 ↑</button></footer>
+</main>
+<script id="source" type="application/json">@@DATA@@</script>
+<script>
+'use strict'
+const $=s=>document.querySelector(s),data=JSON.parse($('#source').textContent),total=data.length,list=$('#list'),jump=$('#jump')
+let selected=0,single=total===1
+const pageSize=()=>single?1:4,indexOf=i=>String(i+1).padStart(2,'0')
+const recent=[]
+const cards=data.map(([key,label,hint,source],i)=>{
+ const number=indexOf(i)
+ jump.add(new Option(number+'　'+label,i))
+ const el=document.createElement('article')
+ el.hidden=true
+ el.innerHTML='<div class="row"><div><h2><small></small><span></span></h2><p></p></div><button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>保存单件</button></div>'
+ const title=el.querySelector('h2')
+ title.querySelector('small').textContent=number
+ title.querySelector('span').textContent=label
+ el.querySelector('p').textContent=hint
+ const save=el.querySelector('button')
+ save.setAttribute('aria-label','保存单件 '+label)
+ save.onclick=()=>{
+   const a=document.createElement('a')
+   const url=URL.createObjectURL(new Blob([source],{type:'text/html;charset=utf-8'}))
+   a.href=url;a.download=(key.replace(/[^A-Za-z0-9_-]/g,'-').slice(0,110)||number)+'.html'
+   document.body.append(a);a.click();a.remove()
+   setTimeout(()=>URL.revokeObjectURL(url),30000)
+ }
+ list.append(el)
+ return el
+})
+function select(i){selected=i;jump.value=String(i)}
+function flash(i){if(!matchMedia('(prefers-reduced-motion:reduce)').matches)cards[i].animate([{boxShadow:'0 0 0 3px var(--accent)'},{boxShadow:'0 0 0 3px var(--accent)',offset:.4},{}],800)}
+function turn(i,focus=false,start=false){
+ const step=pageSize(),n=Math.ceil(total/step)
+ select(i)
+ const page=Math.floor(selected/step),lo=page*step,hi=Math.min(lo+step,total)
+ $('#multi').setAttribute('aria-pressed',String(!single))
+ $('#one').setAttribute('aria-pressed',String(single))
+ list.classList.toggle('single',single)
+ cards.forEach((el,j)=>{
+  el.hidden=j<lo||j>=hi
+  if(el.hidden)return
+  const pos=recent.indexOf(j)
+  if(pos!==-1)recent.splice(pos,1)
+  recent.push(j)
+  if(el.querySelector('iframe'))return
+  // 浏览过的组件留在原沙箱。只对当前页创建新视图。
+  const f=document.createElement('iframe')
+  f.title=data[j][1];f.setAttribute('sandbox','allow-scripts');f.referrerPolicy='no-referrer'
+  f.srcdoc=data[j][3]
+  f.addEventListener('pointerdown',()=>{if(!single)select(j)})
+  f.addEventListener('focus',()=>{if(!single)select(j)})
+  el.prepend(f)
+ })
+ // 限制驻留视图数，避免五十份画布同时占用内存。
+ while(recent.length>12)cards[recent.shift()].querySelector('iframe')?.remove()
+ $('#count').textContent=total+' 件组件'
+ $('footer span:nth-child(2)').textContent=(total>12?'保留最近 12 件的状态':'切换时保留状态')+'　保存单件导出原始示例'
+ $('#progress').textContent=(page+1)+' / '+n
+ $('#range').textContent=(lo+1)+(hi===lo+1?'':' – '+hi)+' / '+total
+ for(const id of ['prev','next']){
+  const b=$('#'+id)
+  b.disabled=n===1;b.title=(id==='prev'?'上一':'下一')+(single?'件':'组')
+  b.setAttribute('aria-label',b.title)
+ }
+ if(!start){
+  const target=cards[focus?i:lo]
+  const top=target.getBoundingClientRect().top+scrollY-$('nav').offsetHeight-3
+  if(top>scrollY+5&&target.getBoundingClientRect().bottom<innerHeight&&!single)return
+  scrollTo(0,Math.max(0,top))
+ }
+}
+function step(d){const s=pageSize(),n=Math.ceil(total/s);if(n>1)turn((Math.floor(selected/s)+d+n)%n*s)}
+$('#multi').onclick=()=>{if(single){single=false;turn(selected,true)}}
+$('#one').onclick=()=>{if(!single){single=true;turn(selected)}}
+jump.onchange=()=>{turn(+jump.value,true);flash(selected)}
+$('#prev').onclick=()=>step(-1)
+$('#next').onclick=()=>step(1)
+$('#top').onclick=()=>scrollTo(0,0)
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey||e.defaultPrevented||e.target===jump)return
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
+})
+if(total===1){$('#multi').disabled=true;jump.disabled=true}
+turn(0,false,true)
+</script></body></html>

@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>果冻切片游乐场 · 交互特写</title><link rel="icon" href="data:,"><style>
+*{box-sizing:border-box}
+:root{--font:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;--paper:#fff;--ink:#18283f;--muted:#617084;--line:#b5c5ce;--accent:#225ccc;--on:#fff;--soft:#e9efff;--radius:22px;--r:12px;--shadow:0 15px 40px #1232;--ease:cubic-bezier(.22,.84,.25,1);--x:25%;--y:10%}
+html,body{margin:0}
+body{font:clamp(12px,3.2vw,15px)/1.42 var(--font);color:var(--ink);background:var(--bg,#dce8f2);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,input,textarea,select{font:inherit;color:inherit;background:transparent;border:0;min-width:0;padding:0;accent-color:var(--accent)}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+button:disabled{cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#stage{display:grid;min-height:100vh;min-height:100dvh;place-items:center;isolation:isolate}
+.panel{width:min(88vw,390px);padding:clamp(12px,4.2vw,22px);border-radius:var(--radius);background:var(--paper);box-shadow:var(--shadow);border:1px solid var(--rim,transparent);position:relative}
+.btn{padding:.65em 1em;background:var(--soft);color:var(--ink);border-radius:var(--r);font-weight:600;transition:scale .24s var(--ease),box-shadow .24s,filter .24s}
+.btn.primary{background:var(--accent);color:var(--on)}
+.btn:active:not(:disabled){scale:.955}
+.row,.spread{display:flex;align-items:center;gap:8px}
+.spread{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:10px}
+.muted{color:var(--muted)}
+.tiny{font-size:.82em}
+@media(hover:hover){.btn:hover:not(:disabled){filter:brightness(1.065)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+:root{--bg:#fafaf8}
+
+
+</style></head>
+<body><main id="stage" aria-label="果冻切片游乐场 · 交互特写"></main><script>
+"use strict";
+
+
+function mount(render){const root=document.querySelector("#stage");const c={"styleId":"xs-lab","style":"交互特写","topic":"","items":[""]};render(root,c);}
+// {"name":"果冻切片游乐场","category":"cards-galleries","term":"","hint":"拖动四颗果冻，看切片碰撞、挤压和回弹。点击或按回车切换果盘。","hex":"#fafaf8"}
+mount((root)=>{
+  // 果冻投影、切面、厚度和高光分别生成，游玩时仅合成离屏贴图。
+  const art=document.createElement('canvas'),g=art.getContext('2d',{alpha:false})
+  const swap=document.createElement('button')
+  const label='拖拽果冻碰撞，点击画面或按回车换一盘。方向键推动上次接触的果冻。'
+  art.setAttribute('aria-label',label)
+  art.setAttribute('role','button')
+  art.tabIndex=0
+  art.dataset.test=''
+  art.dataset.plate='1'
+  art.style.cssText='display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;background:#f8f8f5;'
+  swap.type='button'
+  swap.style.cssText='position:absolute;right:3.2%;bottom:5%;padding:.6em .95em;display:flex;align-items:center;gap:.5em;background:#ffffffbc;color:#564f42;border:1px solid #1710041c;border-radius:100px;box-shadow:0 2px 8px #4635110a;font:500 clamp(11px,2.65vw,15px)/1.2 system-ui,sans-serif;cursor:pointer;touch-action:manipulation'
+  swap.innerHTML='<svg viewBox="0 0 24 24" width="1.15em" height="1.15em" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M3 12a9 9 0 0 1 16.5-5L21 9m0-5v5h-5M21 12A9 9 0 0 1 4.5 17L3 15m0 5v-5h5"/></svg>换一盘'
+  root.replaceChildren(art,swap)
+  swap.style.minHeight='44px'
+  art.setAttribute('aria-keyshortcuts','1 2 3 4 ArrowLeft ArrowRight ArrowUp ArrowDown Space Enter')
+  const description=art.getAttribute('aria-label')||'果冻切片'
+  art.setAttribute('aria-label',description+'，数字一至四选择，方向键弹走，空格换盘')
+  const {sin,cos,hypot,PI,exp,abs,max,min}=Math, tau=2*PI
+  const clamp=(n,a=0,b=1)=>max(a,min(n,b))
+  let seed=19373
+  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+  const uniform=(a,b)=>a+random()*(b-a)
+  const ring=(r,a)=>[r*cos(a),r*sin(a)]
+  const dpi=3, size=208
+  function tile(){
+    const c=document.createElement('canvas')
+    c.width=c.height=size*dpi
+    const k=c.getContext('2d',{willReadFrequently:true})
+    k.setTransform(dpi,0,0,dpi,size*dpi/2,size*dpi/2)
+    return k
+  }
+  function fill(k,path,ink){
+    k.fillStyle=ink;k.fill(path)
+  }
+  function stroke(k,path,ink,width=1){
+    k.strokeStyle=ink;k.lineWidth=width;k.stroke(path)
+  }
+  function oval(k,x,y,rx,ry,angle,ink){
+    k.beginPath();k.ellipse(x,y,rx,ry,angle,0,tau);k.fillStyle=ink;k.fill()
+  }
+  function line(k,x,y,a,b,c,width){
+    k.beginPath();k.moveTo(x,y);k.lineTo(a,b);k.lineWidth=width;k.strokeStyle=c;k.stroke()
+  }
+  function stops(grad,colors){
+    colors.forEach((c,i)=>grad.addColorStop(i/(colors.length-1),c))
+    return grad
+  }
+  function radial(k,x,y,r,...colors){return stops(k.createRadialGradient(x,y,0,x,y,r),colors)}
+  function linear(k,x,y,a,b,...colors){return stops(k.createLinearGradient(x,y,a,b),colors)}
+  const shapes=[
+    // 郁金香的三个花尖均为圆角，避免尖角处高光断开。
+    'M-55 -31 C-54 -54 -48 -61 -36 -54 Q-18 -47 -15 -35 Q-8 -68 3 -67 Q12 -66 23 -35 Q37 -51 50 -50 C62 -47 60 -21 58 -3 C54 31 35 58 2 59 C-38 59 -59 21 -55 -31Z',
+    'M-62 2 C-62 -35 -38 -60 -1 -61 C34 -62 62 -39 62 -2 C62 35 37 61 1 61 C-34 61 -62 39 -62 2Z',
+    'M-65 -3 C-65 -39 -31 -64 -1 -64 C34 -64 64 -38 65 0 C66 32 39 62 2 62 C-35 63 -65 34 -65 -3Z',
+    'M0 -54 C-15 -65 -47 -61 -55 -41 C-66 -14 -49 18 -24 47 Q-2 75 21 47 C42 24 65 -17 52 -44 C43 -61 19 -65 0 -54 Z'
+  ].map(d=>new Path2D(d))
+  const juice=[
+    ['#ff4117','#fe7b02','#ffb624','#bf3100','#ff9e19'],
+    ['#80a000','#c5ef26','#e9f879','#5a7603','#b8e821'],
+    ['#ffae04','#ffe504','#fff65d','#da8b00','#ffe72c'],
+    ['#dd002a','#fb2444','#ff7361','#a00619','#ff4156']
+  ]
+  function kiwi(k){
+    oval(k,0,0,59,58,0,radial(k,0,0,60,'#ffffb1','#e6ee82','#a3d725','#98d605','#5b9b05'))
+    for(let i=0;i<660;i++){
+      const a=uniform(0,tau), r=uniform(16,50), w=uniform(.19,.85)
+      const [x,y]=ring(r,a)
+      const [u,v]=ring(uniform(46,59),a+uniform(-.026,.026))
+      line(k,x,y,u,v,i%4?'#fffab04c':'#6c8b1250',w)
+    }
+    for(let i=0;i<29;i++){
+      const angle=i*tau/29+uniform(-.035,.035)
+      k.save();k.rotate(angle)
+      const a=uniform(36,52)
+      const pulp=new Path2D(`M9 -3 Q${a*.7} -3 ${a} 0 Q${a*.75} 3 8 3Z`)
+      fill(k,pulp,linear(k,9,0,a,0,'#fffbc0','#f3f6a783','#fcffbc23'))
+      k.restore()
+    }
+    for(let i=0;i<62;i++){
+      const a=(i+random()*.35)*tau/62
+      const r=21+(i%2)*8+uniform(-3,4), x=r*cos(a),y=r*sin(a)*1.11
+      k.save();k.translate(x,y);k.rotate(a+uniform(-.23,.23))
+      k.scale(uniform(.76,1.15),uniform(.75,1.15))
+      oval(k,0,0,4.1,1.93,0,'#53600051')
+      fill(k,new Path2D('M-3 0 C0 -2 3 -2 3 0 C3 1.9 0 1.7 -3 0Z'),'#332315')
+      oval(k,1.5,-.56,1,.33,.24,'#eeedbc9c')
+      k.restore()
+    }
+    oval(k,-1,0,13,18,-.11,radial(k,-3,-5,22,'#ffffdf','#fff5ad','#f5f6a8'))
+    for(let i=0;i<58;i++)oval(k,uniform(-10,8),uniform(-14,12),.46,.85,uniform(0,6),'#d8d9646a')
+  }
+  function lemon(k){
+    oval(k,0,0,61.6,59.8,0,'#fff6b2')
+    const N=9
+    for(let i=0;i<N;i++){
+      k.save()
+      const a=tau*i/N-.18
+      k.rotate(a)
+      const wedge=new Path2D('M9 -1 Q12 -3 44 -14.7 Q51 -17 53 -11 Q56 0 53 11 Q51 17 45 14.5 Q14 4 9 2 Q5 0 9 -1Z')
+      fill(k,wedge,radial(k,9,-4,47,'#fff78d','#f9ca0f','#ffd806','#f6b506'))
+      k.clip(wedge)
+      for(let j=0;j<200;j++){
+        const u=uniform(12,56),v=uniform(-.31,.31)*u
+        const radius=uniform(1.5,5.1)
+        oval(k,u,v,radius,uniform(.46,1.34),v/u+uniform(-.16,.15),['#ffffb064','#ffa40540','#ffffe04d','#f4bb0e6d'][j%4])
+        oval(k,u-.5,v-.44,radius*.5,.24,v/u,'#fffde5a1')
+      }
+      k.restore()
+    }
+    oval(k,0,0,6,6,0,'#fff7ce')
+    for(const [x,y,a]of [[24,20,.9],[-22,-14,.4],[-9,26,-1.15]]){
+      oval(k,x+.3,y+.7,5.9,2.7,a,'#cc8a2455')
+      oval(k,x,y,5.2,2.3,a,'#fff6c6')
+      oval(k,x,y-.3,4,1.75,a,'#ffee9a')
+    }
+    for(let j=0;j<390;j++){
+      const a=uniform(0,tau),r=uniform(56,64)
+      oval(k,...ring(r,a),.36,.63,a,j%2?'#fffde880':'#e5bf2f7d')
+    }
+  }
+  function strawberry(k){
+    k.fillStyle=radial(k,2,-21,72,'#ffdcc3','#ff9180','#f93747','#fd012b')
+    k.fillRect(-64,-72,128,144)
+    const core=new Path2D('M-27 -53 Q-30 -40 -20 -31 Q-12 -24 -2 20 Q2 30 5 10 Q13 -24 25 -35 Q32 -43 21 -54Z')
+    fill(k,core,linear(k,0,-51,0,25,'#ff8a83','#ffdcc1','#ffd3aecc','#ff8574a0'))
+    for(let i=0;i<86;i++){
+      const u=i/86
+      for(const sign of [-1,1]){
+        const d=uniform(-32,6)
+        const stemY=-52+u*89
+        const x=sign*(53-31*u*u),y=stemY+16
+        k.strokeStyle=i%4?'#ffcd9950':'#ed273950'
+        k.lineWidth=uniform(.3,1.3)
+        k.beginPath();k.moveTo(sign*abs(stemY)*.36,stemY)
+        k.quadraticCurveTo(x*.73,stemY+1,x,y+d*.16);k.stroke()
+      }
+    }
+    for(let i=0;i<630;i++)oval(k,uniform(-57,58),uniform(-56,58),uniform(.22,.65),uniform(.4,1.5),uniform(-1,1),i%2?'#ffdbaf55':'#f007263b')
+    for(const sign of [-1,1]){
+      for(let i=0;i<26;i++){
+        const a=i/26
+        const x=sign*(49-34*a*a-21*exp(-((a/.1)**2))-random()*2.7-(i%2)*5)
+        const y=-49+99*a+random()*3
+        const angle=(-.86+1.63*a)*sign
+        oval(k,x,y,1.52,2.88,angle,'#9710208c')
+        oval(k,x-.25,y-.35,1,1.94,angle,'#ffde90')
+        oval(k,x-.55,y-.95,.64,.97,angle,'#fff7d2')
+      }
+    }
+  }
+  function tulip(k){
+    const petals=[
+      ['M-38 28 Q-10 -71 2 -69 Q25 -64 42 22 L20 58 Q-14 62 -38 28Z','#ffba26','#fe6101','#ee3900'],
+      ['M-58 -67 Q-20 -52 8 -3 Q37 46 10 65 C-33 61 -76 38 -58 -67Z','#ffbd31','#ff7e06','#ec3200'],
+      ['M61 -62 Q25 -45 -4 4 Q-30 36 -18 63 C23 67 69 47 61 -62Z','#ffbf39','#ff7310','#ff4f00']
+    ]
+    for(const [d,a,b,c]of petals){
+      const p=new Path2D(d)
+      fill(k,p,linear(k,-19,-52,23,57,a,b,c))
+      stroke(k,p,'#ec45126c',2)
+    }
+    const gleams=[
+      'M-46 -44 C-51 -11 -34 19 -20 27 C-39 2 -31 -19 -46 -44Z',
+      'M-2 -54 Q-1 -29 8 -21 Q6 -56 -2 -54Z',
+      'M47 -42 Q9 -20 4 13 Q28 -21 47 -42Z',
+      'M44 5 Q27 39 1 46 Q36 49 44 5Z'
+    ]
+    for(const d of gleams)fill(k,new Path2D(d),linear(k,-32,-54,21,46,'#fffdec9b','#ffffcb56','#fff798a3'))
+  }
+
+
+  function artwork(i){
+    const k=tile(),shade=tile()
+    const path=shapes[i], [skin,bright,light,dark,warm]=juice[i]
+    k.lineCap='round';k.lineJoin='round'
+    shade.save()
+    shade.scale(1,.88)
+    shade.translate(1,11)
+    // 多层半透明轮廓生成接触阴影，底部保留穿过果冻的彩色焦散。
+    for(let j=17;j>=1;j--){
+      shade.save()
+      shade.translate(3+j*.28,2+j*.38)
+      shade.scale(1+j*.018,1+j*.016)
+      fill(shade,path,'#36220e07')
+      shade.restore()
+    }
+    for(let j=12;j>=1;j--){
+      shade.save()
+      shade.translate(-2,0)
+      shade.scale(1+j*.006,1+j*.008)
+      fill(shade,path,warm+'15')
+      shade.restore()
+    }
+    shade.restore()
+    // 以挤出的多层切面模拟透明厚侧壁。
+    k.save()
+    k.scale(1,.88)
+    for(let j=19;j>=0;j--){
+      k.save()
+      const z=j/19
+      k.translate(0,j-10)
+      const bevel=.985+.034*sin(z*PI)
+      k.scale(bevel,bevel)
+      const edge=linear(k,-60,0,63,0,dark,skin,bright,light,warm,skin,dark)
+      fill(k,path,edge)
+      if(j>16)fill(k,path,dark+'80')
+      if(j===16||j===15)fill(k,path,'#ffffff56')
+      if(j<=5)fill(k,path,skin+'5b')
+      if(j===8||j===13)stroke(k,path,'#ffffff35',.66)
+      k.restore()
+    }
+    // 侧壁中嵌有小气泡和不规则透光纹。
+    for(let j=0;j<280;j++){
+      const a=uniform(.28,2.85)
+      const r=[51,59,61,47][i]
+      const u=r*cos(a),v=r*sin(a)+uniform(-4,9)
+      oval(k,u,v,.21,uniform(.2,1),a-1.57,j%2?'#fff6c883':'#a73e1927')
+    }
+    k.translate(0,-10)
+    k.save()
+    k.clip(path)
+    fill(k,path,linear(k,-30,-60,45,48,light,bright,skin))
+    ;[tulip,kiwi,lemon,strawberry][i](k)
+    // 借多尺寸内圈和方向渐变计算果皮边缘的倒角。
+    stroke(k,path,linear(k,-40,-56,41,57,'#ffffd680',skin+'66',dark+'55',light+'aa'),13)
+    stroke(k,path,linear(k,-39,-55,46,48,'#fffee7aa',skin+'aa',bright+'ac',skin+'ca'),7)
+    stroke(k,path,linear(k,-25,-51,32,60,'#ffffffd8',light+'77',dark+'77',light+'ff'),3.4)
+    stroke(k,path,'#ffffff82',1.1)
+    fill(k,path,radial(k,-29,-45,126,'#ffffff3a','#ffffff06','#fffad106','#fffee13d'))
+    // 果冻里的少量悬浮气泡，具有高光边和底部透光点。
+    for(let n=0;n<90;n++){
+      const x=uniform(-62,61),y=uniform(-61,62),r=random()**4*1.8+.34
+      oval(k,x,y,r,r,0,'#68180025')
+      oval(k,x+.31*r,y+.32*r,r*.67,r*.63,0,'#ffffce80')
+      oval(k,x-.4*r,y-.36*r,r*.29,r*.27,0,'#fffffff0')
+    }
+    // 弧形软箱高光沿曲面延伸。
+    const sheen=i===0?'M-50 -24 Q-51 -48 -42 -47 Q-35 -43 -33 -38 Q-45 -44 -50 -24Z':'M-53 -16 C-50 -35 -32 -49 -19 -49 Q-15 -49 -20 -45 L-30 -41 Q-45 -34 -53 -16Z'
+    fill(k,new Path2D(sheen),'#ffffffd0')
+    const opposite=i===3?'M31 19 Q40 11 43 -2 Q41 13 31 19Z':'M15 51 Q40 42 47 24 Q43 44 15 51Z'
+    fill(k,new Path2D(opposite),'#ffffd69c')
+    if(i===0){
+      oval(k,-1,-54,2,5,.29,'#fffde5')
+      oval(k,42,-40,5,2,-.46,'#ffffffcc')
+      oval(k,-44,-29,1.9,4.4,-.28,'#fffff1a8')
+    }else{
+      oval(k,-35,-39,5.8,1.9,-.7,'#ffffffdc')
+      oval(k,-48,-17,1.8,3.6,.43,'#ffffffc9')
+      oval(k,17,-50,7.2,1.5,.3,'#ffffffb8')
+      oval(k,36,33,3.8,1.6,-.85,'#ffffffcd')
+    }
+    k.restore()
+    k.restore()
+    // 软化层叠阴影的过渡，不支持滤镜的环境直接使用渐变轮廓。
+    let shadow=shade.canvas
+    if('filter' in shade){
+      const soft=tile()
+      soft.resetTransform()
+      soft.filter='blur(5px)'
+      soft.drawImage(shadow,0,0)
+      shadow=soft.canvas
+    }
+    return {body:k.canvas,shadow}
+  }
+  const plates=[
+    [[-144,-22,-.31],[-18,-72,.28],[119,-14,.46],[-18,64,.26]],
+    [[-77,-66,-.18],[61,59,-.46],[-87,59,.31],[72,-68,-.21]],
+    [[-10,66,.24],[-142,2,.08],[1,-69,-.31],[137,-21,.34]]
+  ]
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  const fruit=plates[0].map(([x,y,a],i)=>({
+    i,x,y,a,homeX:x,homeY:y,homeA:a,r:[57,61,63,56][i],vx:0,vy:0,va:0,lift:0,
+    squash:0,speed:0,axis:0,...artwork(i)
+  }))
+  let plate=0, focus=0, grabbed=null, pointer=null, moved=false, visible=true
+  let time=0,raf=0,zoom=1,width=240,height=150,target=null,settling=0
+  function impulse(f,angle,n){
+    f.axis=angle
+    f.speed=clamp(f.speed+n,-4.5,5.2)
+  }
+  function next(){
+    settling=0
+    plate=(plate+1)%plates.length
+    art.dataset.plate=String(plate+1)
+    for(const f of fruit){
+      const [x,y,a]=plates[plate][f.i]
+      f.homeX=x;f.homeY=y;f.homeA=a
+      if(reduced.matches){Object.assign(f,{x,y,a,vx:0,vy:0,va:0,speed:0,squash:0})}
+      else{
+        f.vx=(x-f.x)*2.6
+        f.vy=(y-f.y)*2.6
+        f.va=(f.i%2?1:-1)*1.9
+        impulse(f,PI*.5,1.8)
+      }
+    }
+    wake()
+  }
+  function project(f,k,shadow){
+    const {x,y,a,lift,squash,axis}=f
+    k.save()
+    k.translate(x+lift*(shadow?6:0),y+lift*(shadow?9:-13))
+    k.rotate(axis)
+    const squeeze=1-squash, mag=1+lift*(shadow ? .14 : .045)
+    k.scale(squeeze*mag,mag/squeeze)
+    k.rotate(a-axis)
+    if(shadow)k.globalAlpha=1-lift*.6
+    k.drawImage(shadow?f.shadow:f.body,-size/2,-size/2,size,size)
+    k.restore()
+  }
+  function draw(){
+    g.setTransform(zoom,0,0,zoom,art.width/2,art.height/2)
+    g.fillStyle=linear(g,-width,-height,width,height,'#fffefc','#fafaf8','#efefeb')
+    g.fillRect(-width,-height,width*2,height*2)
+    const order=fruit.slice().sort((a,b)=>a.lift-b.lift||a.y-b.y)
+    for(const f of order)project(f,g,true)
+    for(const f of order)project(f,g,false)
+    if(art.matches(':focus-visible')&&!grabbed){
+      const piece=fruit[focus]
+      g.save();g.setLineDash([3,4]);g.lineWidth=1.55;g.strokeStyle='#244d58'
+      g.beginPath();g.arc(piece.x,piece.y,piece.r+7,0,tau);g.stroke();g.restore()
+    }
+  }
+  function bounds(f){
+    const {r}=f
+    const x=clamp(f.x,-width+r+6,width-r-6)
+    const y=clamp(f.y,-height+r+5,height-r-5)
+    if(x!==f.x){
+      if(abs(f.vx)>8)impulse(f,0,abs(f.vx)*.012)
+      f.x=x;f.vx*=-.61
+    }
+    if(y!==f.y){
+      if(abs(f.vy)>8)impulse(f,PI/2,abs(f.vy)*.012)
+      f.y=y;f.vy*=-.61
+    }
+    // 右下角预留换盘入口，避免小屏拖到按钮下面后无法抓取。
+    const dx=max(0,f.x-width+142),dy=max(0,f.y-height+100)
+    if(dx&&dy){
+      if(dx<dy){f.x=width-142;f.vx=min(f.vx,0)}
+      else{f.y=height-100;f.vy=min(f.vy,0)}
+    }
+  }
+  function simulate(dt){
+    if(!grabbed)settling+=dt
+    else settling=0
+    // 交换位置后若仍互相卡住，偏离最远的果冻稍抬起，越过相邻切片回落。
+    const recover=!!dt&&!grabbed&&settling>.68
+    let highest=null
+    if(recover){
+      const dist=f=>hypot(f.x-f.homeX,f.y-f.homeY)
+      const farthest=fruit.reduce((a,b)=>dist(a)>dist(b)?a:b)
+      if(dist(farthest)>40)highest=farthest
+    }
+    let moving=false
+    for(const f of fruit){
+      const held=f===grabbed
+      if(held&&target){
+        const x=target.x,y=target.y
+        f.vx=clamp((x-f.x)*31,-1100,1100)
+        f.vy=clamp((y-f.y)*31,-1100,1100)
+      }else{
+        const strength=recover?91:31, friction=recover?14:7.2
+        f.vx+=((f.homeX-f.x)*strength-f.vx*friction)*dt
+        f.vy+=((f.homeY-f.y)*strength-f.vy*friction)*dt
+      }
+      f.x+=f.vx*dt;f.y+=f.vy*dt
+      f.va+=((f.homeA+clamp(f.vx*.0007,-.38,.38)-f.a)*91-f.va*10)*dt
+      f.a+=f.va*dt
+      f.lift+=((held||f===highest?1:0)-f.lift)*dt*16
+      f.speed+=(-f.squash*364-f.speed*10)*dt
+      f.squash=clamp(f.squash+f.speed*dt,-.16,.23)
+      bounds(f)
+    }
+    // 两两接触。被抓住的切片近似重物，法向冲量同时激发径向弹簧。
+    if(!recover)for(let i=0;i<fruit.length;i++)for(let j=i+1;j<fruit.length;j++){
+      const a=fruit[i],b=fruit[j],x=b.x-a.x,y=(b.y-a.y)*1.06
+      const d=hypot(x,y), overlap=a.r+b.r-d
+      if(overlap<=0)continue
+      const nx=d?x/d:1,ny=d?y/d:0
+      const m=a===grabbed ? .06 : b===grabbed ? .94 : .5
+      a.x-=nx*overlap*m; a.y-=ny*overlap*m
+      b.x+=nx*overlap*(1-m); b.y+=ny*overlap*(1-m)
+      const speed=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny
+      if(speed>0){
+        const force=1.65*speed
+        a.vx-=nx*m*force;a.vy-=ny*m*force
+        b.vx+=nx*(1-m)*force;b.vy+=ny*(1-m)*force
+        if(speed>10){
+          const angle=Math.atan2(ny,nx)
+          impulse(a,angle,speed*.009);impulse(b,angle,speed*.009)
+          a.va+=ny*speed*.002;b.va-=ny*speed*.002
+        }
+      }
+      bounds(a);bounds(b)
+    }
+    for(const f of fruit){
+      if(abs(f.vx)+abs(f.vy)+abs(f.va)+abs(f.speed)+abs(f.squash)+f.lift>.04)moving=true
+    }
+    return moving
+  }
+  function tick(now){
+    raf=0
+    if(!art.isConnected||!visible||document.hidden)return
+    const dt=min(.04,time?(now-time)/1000:1/60)
+    time=now
+    let moving=false
+    if(!reduced.matches){
+      const steps=max(1,Math.ceil(dt*120))
+      for(let j=0;j<steps;j++)moving=simulate(dt/steps)
+    }
+    draw()
+    if(moving&&!reduced.matches)raf=requestAnimationFrame(tick)
+    else time=0
+  }
+  function wake(){
+    if(!visible||document.hidden||raf)return
+    raf=requestAnimationFrame(tick)
+  }
+  const screen=new ResizeObserver(()=>{
+    const {width:w,height:h}=art.getBoundingClientRect()
+    if(!w||!h)return
+    const d=min(2,devicePixelRatio||1)
+    art.width=Math.round(w*d);art.height=Math.round(h*d)
+    zoom=min(art.width/464,art.height/300)
+    width=art.width/zoom/2;height=art.height/zoom/2
+    draw()
+  })
+  screen.observe(art)
+  new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)wake()}).observe(art)
+  document.addEventListener('visibilitychange',wake)
+  reduced.addEventListener('change',()=>{
+    if(reduced.matches){
+      for(const f of fruit)Object.assign(f,{x:f.homeX,y:f.homeY,a:f.homeA,vx:0,vy:0,va:0,lift:0,squash:0,speed:0})
+    }
+    wake()
+  })
+  function locate(e){
+    const box=art.getBoundingClientRect()
+    return {x:((e.clientX-box.left)/box.width*2-1)*width,y:((e.clientY-box.top)/box.height*2-1)*height}
+  }
+  function pick(p){return fruit.find(f=>hypot(p.x-f.x,(p.y-f.y)*1.06)<f.r+5)}
+  art.addEventListener('pointerdown',e=>{
+    if(e.button!==0||pointer)return
+    const p=locate(e)
+    grabbed=pick(p)
+    moved=false
+    pointer={...p,id:e.pointerId,dx:grabbed?grabbed.x-p.x:0,dy:grabbed?grabbed.y-p.y:0}
+    art.setPointerCapture(e.pointerId)
+    if(!grabbed)return
+    focus=grabbed.i
+    target={x:grabbed.x,y:grabbed.y}
+    art.style.cursor='grabbing'
+    impulse(grabbed,PI/2,2.1)
+    wake()
+  })
+  art.addEventListener('pointermove',e=>{
+    const p=locate(e)
+    if(!pointer){art.style.cursor=pick(p)?'grab':'pointer';return}
+    if(e.pointerId!==pointer.id)return
+    if(hypot(p.x-pointer.x,p.y-pointer.y)>3)moved=true
+    if(!grabbed)return
+    const now=e.timeStamp
+    if(pointer.last&&now>pointer.last.time){
+      const dt=Math.max(.008,(now-pointer.last.time)/1000)
+      pointer.vx=.32*(pointer.vx||0)+.68*(p.x-pointer.last.x)/dt
+      pointer.vy=.32*(pointer.vy||0)+.68*(p.y-pointer.last.y)/dt
+    }
+    pointer.last={...p,time:now}
+    target={x:p.x+pointer.dx,y:p.y+pointer.dy}
+    if(reduced.matches){Object.assign(grabbed,target);simulate(0)}
+    wake()
+  })
+  function release(e){
+    if(e.pointerId!==pointer?.id)return
+    if(grabbed){
+      if(!reduced.matches&&moved&&e.type==='pointerup'&&pointer.last&&e.timeStamp-pointer.last.time<86){
+        grabbed.vx=grabbed.vx*.38+(pointer.vx||0)*.62
+        grabbed.vy=grabbed.vy*.38+(pointer.vy||0)*.62
+      }
+      grabbed.vx=clamp(grabbed.vx,-620,620)
+      grabbed.vy=clamp(grabbed.vy,-620,620)
+      impulse(grabbed,PI/2,3.1)
+      if(moved)art.dataset.drag=String(1+Number(art.dataset.drag||0))
+      art.style.cursor='grab'
+    }
+    grabbed=null;target=null;pointer=null;settling=0
+    wake()
+  }
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])art.addEventListener(type,release)
+  art.addEventListener('click',()=>{if(!moved)next();moved=false})
+  swap.addEventListener('click',next)
+  art.addEventListener('focus',wake)
+  art.addEventListener('blur',wake)
+  art.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey)return
+    if(/^[1-4]$/.test(e.key)){
+      focus=Number(e.key)-1;art.dataset.selection=e.key
+      art.setAttribute('aria-label',description+'，已选第'+e.key+'块，方向键弹走，空格换盘')
+      wake();return
+    }
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();next();return}
+    const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+    if(!delta)return
+    e.preventDefault()
+    const f=fruit[focus]
+    settling=0
+    if(reduced.matches){f.x+=delta[0]*25;f.y+=delta[1]*25;simulate(0)}
+    else {f.vx=delta[0]*510;f.vy=delta[1]*510;impulse(f,Math.atan2(delta[1],delta[0]),1.6)}
+    wake()
+  })
+})
+
+
+</script></body></html>

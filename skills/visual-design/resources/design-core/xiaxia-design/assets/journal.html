@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>旅途手账</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 28% 6%,#547f72,#2f574f 54%,#1c3935);color:#293f3b;font:16px system-ui,"PingFang SC",sans-serif;display:grid;place-items:center;overflow-x:hidden}
+main{width:min(89vw,1120px,141svh);margin:36px auto;container-type:inline-size}
+header,footer,.row,.date,.ticket,.bottom,.tools{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,footer{color:#fff5da}
+h1{margin:0;font:600 clamp(18px,2.55cqw,32px)/1.4 "Songti SC",serif;letter-spacing:.1em;text-wrap:balance;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}
+button{border:none;cursor:pointer;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:transform .2s,background .2s;line-height:1}
+button:hover{transform:translateY(-2px)}
+button:active{transform:scale(.94)}
+button:focus-visible{outline:3px solid #e99d4a;outline-offset:3px}
+button svg{width:19px;height:19px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:1.7}
+.tools button,dialog button{border-radius:99px;border:1px solid #fff8d78a;padding:12px 19px;flex:none;font-size:14px;white-space:nowrap}
+.tools button:last-child,.primary{background:#ffedc7;color:#27483f}
+.book{position:relative;margin:3cqw auto 3.6cqw;width:100%;height:59cqw;perspective:220cqw;isolation:isolate}
+.book:before{content:"";position:absolute;inset:-.85cqw -.9cqw -1.55cqw;background:#b95937;border:3px solid #9d4c37;border-radius:1.4cqw;box-shadow:0 .5cqw .45cqw #101d1b63,0 2.6cqw 4cqw #051d1b73,inset 0 0 0 2px #ffcf825c}
+.side{width:50%;height:100%;position:absolute;top:0;padding:4cqw;overflow:hidden;background:#faf3dd;color:#26463f}
+.left{left:0;border-radius:.9cqw 0 0 .9cqw;background:linear-gradient(90deg,#f7efd6,#f7f0dc 78%,#f0e5c9 95%,#baaa8c);box-shadow:-1px 2px #c8b592,-2px 4px #efe5c8,-3px 6px #bfa881,-4px 8px #f1e4c6}
+.right{right:0;border-radius:0 .9cqw .9cqw 0;background:linear-gradient(90deg,#c1ad8b,#f2e8cb 6%,#fbf3dc 20%,#faf2db);box-shadow:1px 2px #c8b592,2px 4px #efe5c8,3px 6px #bfa881,4px 8px #f1e4c6;padding:5.3cqw 5.3cqw 3cqw}
+.left .label,.date,.serial,.folio,.small,.num,footer{font:600 1.16cqw/1.3 ui-monospace,monospace;letter-spacing:.12em}
+.label{margin:.1cqw .2cqw 2.4cqw;display:flex;align-items:center;gap:1cqw;color:#516358}
+.label:after{content:"";height:1px;background:#a7a98c;flex:1}
+.photo{position:relative;margin:0;transform:rotate(-3deg);padding:.85cqw .85cqw 2.25cqw;background:#fffcf0;box-shadow:0 .24cqw .6cqw #46210140,0 1cqw 1cqw -.7cqw #53331c66}
+.photo svg{display:block;width:100%}
+.tape{position:absolute;top:-1cqw;height:3.35cqw;left:32%;width:36%;background:repeating-linear-gradient(128deg,#fff4be66 0 .2cqw,transparent .2cqw .45cqw),#e5bc6aaa;clip-path:polygon(1% 0,100% 2%,98% 25%,100% 45%,98% 68%,100% 100%,1% 98%,2% 66%,0 44%,2% 22%);transform:rotate(6deg)}
+.caption{position:absolute;bottom:.35cqw;right:1.2cqw;font:italic 1.4cqw Georgia,serif;letter-spacing:.07em;color:#786650}
+.ticket{position:relative;transform:rotate(4deg);margin:2.2cqw auto 0;width:94%;height:10.1cqw;padding:0 0 0 1.8cqw;background:#edba75;color:#7e3c29;box-shadow:0 .2cqw .35cqw #4b351529;border:1px solid #c2814b;text-align:left;gap:0}
+.ticket:hover{transform:rotate(1deg) translateY(-3px)}
+.ticket:active{transform:rotate(3deg) scale(.98)}
+.ticket strong{font:700 2.05cqw/1.8 "Songti SC",serif;letter-spacing:.12em}
+.ticket .serial{font-size:.97cqw;letter-spacing:.1em}
+.stub{width:27%;height:100%;border-left:.21cqw dashed #af7448;display:grid;place-content:center;gap:.65cqw;text-align:center}
+.stub i{display:block;width:6cqw;height:3.4cqw;background:repeating-linear-gradient(to right,#6e422e 0 .13cqw,transparent .13cqw .4cqw,#6e422e .4cqw .75cqw,transparent .75cqw .94cqw,#6e422e .94cqw 1.1cqw,transparent 1.1cqw 1.4cqw)}
+.stub span{font:600 1.23cqw system-ui;letter-spacing:.1em}
+.seal{position:absolute;left:48%;width:10.9cqw;aspect-ratio:1;transform:rotate(-20deg);border:.32cqw double currentColor;border-radius:50%;display:grid;place-content:center;text-align:center;color:#a53320;background:#f8e1bd50;box-shadow:inset 0 0 0 .32cqw #edbb7488,inset 0 0 0 .45cqw currentColor;pointer-events:none;opacity:0}
+.seal.on{opacity:.92}.seal.hit{animation:stamp .43s both}
+.seal b{font:bold 1.84cqw serif;border-block:.14cqw solid currentColor;padding:.37cqw 0}
+.seal small{font:700 .9cqw/1.8 monospace}
+.glint{animation:shimmer 3.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes shimmer{0%{transform:translateX(-6px) scaleX(.62);opacity:.46}100%{transform:translateX(7px) scaleX(1.12);opacity:.95}}
+@keyframes stamp{0%{transform:scale(2) rotate(-31deg);opacity:0}45%{transform:scale(.92) rotate(-20deg);opacity:1}75%{transform:scale(1.055) rotate(-20deg)}}
+.date{color:#ac5534;margin-top:.6cqw}
+.date .num{background:#ae5232;color:#fff5dd;padding:.6cqw 1.25cqw;letter-spacing:.13em}
+h2{margin:3.1cqw 0 2.4cqw;font:700 4.7cqw/1.24 "Songti SC","STSong",serif;letter-spacing:.065em;overflow-wrap:anywhere}
+.note{height:20.6cqw;overflow:auto;scrollbar-width:thin;font:400 1.95cqw/4.12cqw "Kaiti SC","STKaiti",KaiTi,serif;letter-spacing:.05em;background:repeating-linear-gradient(transparent 0 calc(4.12cqw - 1px),#7969394d calc(4.12cqw - 1px) 4.12cqw);min-height:20.6cqw;overflow-wrap:anywhere;white-space:pre-wrap;color:#46564c}
+.bottom{position:absolute;bottom:3.2cqw;left:5.3cqw;right:4.6cqw;align-items:flex-end}
+.sprig{width:20cqw;display:block;filter:drop-shadow(.08cqw .15cqw .13cqw #4a310e44)}
+.folio{font-size:1.2cqw;color:#817965}
+.pageTurn{position:absolute;top:0;left:50%;width:50%;height:100%;transform-origin:left;transform-style:preserve-3d;z-index:4;pointer-events:none}
+.pageTurn .side{width:100%;backface-visibility:hidden;box-shadow:none}
+.pageTurn .left{transform:rotateY(180deg)}
+.pageTurn .side:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#37230c50,#fff4d623 77%,#95724630);opacity:var(--shade,0)}
+.grain{position:fixed;inset:0;width:100%;height:100%;opacity:.14;pointer-events:none;mix-blend-mode:multiply;z-index:5}
+footer{justify-content:center;gap:23px;font-size:14px}
+footer button{width:45px;height:45px;border-radius:50%;border:1px solid #fff8d780}
+footer button:hover,.tools button:first-child:hover{background:#ffffff15}
+dialog{padding:28px;width:min(92%,440px);background:#faf2db;color:#234239;border:none;box-shadow:0 20px 100px #121f1f60;border-radius:16px}
+dialog::backdrop{background:#102f2bc4;backdrop-filter:blur(5px)}
+dialog label{display:block;font-size:14px;font-weight:600;margin-bottom:16px}
+input,textarea{margin-top:5px;display:block;width:100%;font-size:16px;font-weight:400;border:1px solid #233d3529;background:#fffdf6;padding:11px;border-radius:7px}
+textarea{resize:vertical}
+dialog .primary{background:#245747;color:white}
+dialog p{font-size:13px;color:#806444}
+#msg{pointer-events:none;position:fixed;bottom:16px;background:#fff5e3;color:#234239;padding:10px 20px;border-radius:60px;z-index:8;font-size:14px}
+#msg:empty{display:none}
+@media(max-width:760px){
+main{width:min(86vw,445px);margin:18px auto}
+header{flex-wrap:wrap;gap:9px}
+h1{font-size:20px}
+.tools{gap:6px}
+.tools button{padding:9px 12px;font-size:13px}
+.tools svg{display:none}
+.book{height:165cqw;margin:6cqw auto 7cqw;perspective:320cqw}
+.book:before{inset:-1.4cqw -1.5cqw -2.8cqw;border-radius:2cqw}
+.side{position:relative;width:100%;padding:6cqw 8cqw;background:#faf2db;box-shadow:none}
+.left{height:89cqw;padding-bottom:0;border-radius:1.5cqw 1.5cqw 0 0}
+.left .label,.date,.date .num,.folio{font-size:2.6cqw}
+.photo{width:91%;margin:5cqw auto 0;padding:1.4cqw 1.4cqw 4.6cqw}
+.tape{height:6cqw;top:-2cqw}
+.caption{font-size:2.7cqw;right:2cqw;bottom:.68cqw}
+.ticket{height:18cqw;margin-top:-3cqw;padding-left:4cqw}
+.ticket strong{font-size:4.15cqw}
+.ticket .serial{font-size:2.05cqw}
+.stub i{width:12cqw;height:5.5cqw}
+.stub span{font-size:3cqw}
+.seal{width:20cqw;border-width:.6cqw}
+.seal b{font-size:3.9cqw}
+.seal small{font-size:1.8cqw}
+.right{height:76cqw;padding-top:1cqw;border-radius:0 0 1.5cqw 1.5cqw;box-shadow:0 2px #b9a586,0 4px #efe4c6,0 6px #bca483}
+h2{font-size:8cqw;margin:3cqw 0}
+.note{height:40cqw;font-size:4.22cqw;line-height:8cqw;background:repeating-linear-gradient(transparent 0 calc(8cqw - 1px),#7969394d calc(8cqw - 1px) 8cqw);min-height:40cqw}
+.bottom{bottom:1.8cqw;left:8cqw;right:7cqw}
+.sprig{width:27cqw}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<main>
+<header><h1>__TITLE__</h1><div class="tools">
+<button id="edit"><svg viewBox="0 0 24 24"><path d="m4 16 13-13 4 4L8 20l-5 1zM14 6l4 4"/></svg>写手账</button>
+<button id="save"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>保存副本</button>
+</div></header>
+<section class="book" aria-label="旅行手账"></section>
+<footer><button id="prev" aria-label="上一页"><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg></button>
+<span aria-live="polite" id="count"></span>
+<button id="next" aria-label="下一页"><svg viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></svg></button></footer>
+</main>
+<dialog><form>
+<label>地点<input name="place" required maxlength="7" autocomplete="off"></label>
+<label>日期<input name="date" type="date" min="0001-01-01" max="9999-12-31" required></label>
+<label>旅行记录（75 字以内，长文可滚动）<textarea name="memo" maxlength="75" rows="5" required></textarea></label>
+<p>更改会保留在当前页面。点击「保存副本」即可下载整本手账，离线打开后还能继续写。</p>
+<div class="row"><button type="button" id="cancel">取消</button><button class="primary">写入本页</button></div>
+</form></dialog><div id="msg" role="status"></div>
+<svg class="grain" aria-hidden="true"><filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".68" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#paper)"/></svg>
+<div hidden id="saved"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), book=$('.book'), form=$('form'), dialog=$('dialog');
+// 导出时仅把文字和盖章状态写进空白页面，避开弹窗和翻页中间帧。
+const original=document.documentElement.cloneNode(true);
+const days=[
+ {place:'东极岛',date:'2026-05-17',memo:'坐第一班船，去看海上日出。\n风很大，吹得灯塔旁的野花\n全都朝一个方向点头。\n我捡了一枚像耳朵的贝壳。'},
+ {place:'禾木村',date:'2026-09-18',memo:'木桥的另一边，山谷醒了。\n炊烟慢悠悠地穿过白桦林，\n早饭是热奶茶和半块烤馕。\n留一点面包给窗台的麻雀。'},
+ {place:'纳木错',date:'2026-11-19',memo:'夜里没开灯，坐在湖边。\n银河落进水里，碎成一片片。\n等到最后一颗星星睡着，\n就把这段旅程折好带回家。'}
+];
+let n=0, busy=false, timer;
+if($('#saved').textContent){const data=JSON.parse($('#saved').textContent);n=data.page;days.splice(0,3,...data.entries)}
+if($('h1').textContent.startsWith('__') && $('h1').textContent.endsWith('__')) $('h1').textContent='旅途拾光';
+document.title=$('h1').textContent;
+const pad=x=>String(x).padStart(2,'0');
+const repeat=(num,fn)=>Array.from({length:num},(_,i)=>fn(i)).join('');
+const path=(d,fill)=>'<path d="'+d+'" fill="'+fill+'"/>';
+function pine(x,y,h,c){return '<g transform="translate('+x+' '+y+') scale('+h/100+')">'+path('M-3 0V-12H-29L-13-39H-23L-8-65H-15L0-100 15-65H8L23-39H13L29-12H3V0Z',c)+'</g>'}
+function art(i){
+ const [sky,sun,ridge,land,lake,near]=[['#f2ac72','#ffedac','#c7755a','#497669','#399290','#204e46'],['#ffc46e','#fff5cd','#d58748','#cb6338','#edb744','#294e42'],['#193957','#fff6ca','#627798','#415f80','#37647e','#142f45']][i];
+ const coast=i===0, night=i===2;
+ const scape=coast?
+ '<path d="M0 161L70 132 95 137 126 125 148 131 214 106 250 114 301 105 355 132 410 153 438 183H0Z" fill="#db8060"/><path d="M0 158L102 144 165 161 222 148 302 180H0Z" fill="#b95c4c"/>':
+ path('M0 155L75 99 100 107 194 29 257 83 282 77 352 134 428 59 532 147 560 117V210H0Z',ridge)+
+ path('M105 102L194 29 255 81 212 62 208 74 181 60 167 83 161 71Z M376 111L428 59 477 102 441 85 421 94 415 82Z','#fff2d3')+
+ path('M0 90L72 140 112 134 255 175 356 126 383 134 469 109 560 149V222H0Z',land);
+ const water=i===1?
+ path('M0 183Q90 167 301 220Q487 158 560 181V400H0Z',lake)+
+ path('M294 215 Q86 240 285 267 T193 395 L384 391 Q510 298 329 260 T294 215Z','#fdf3ca')+
+ repeat(17,j=>pine(j*38-19,215+14*Math.sin(j*2),35+22*Math.cos(j*4),'#9d4e2f')):
+ path('M0 177H560V400H0Z',lake)+repeat(62,j=>'<rect x="'+((j*73)%565-18)+'" y="'+(184+j*2.7)+'" width="'+(14+j*9%55)+'" height="2.3" rx="1" fill="#d6eed9" opacity="'+(.19+(j%4)*.09)+'"/>')+
+ repeat(16,j=>'<rect class="glint" style="animation-delay:-'+j*.26+'s" x="'+(114+Math.sin(j*4)*17-j*1.9)+'" y="'+(179+j*6)+'" width="'+(48+j*3.7)+'" height="'+(2+(j%3))+'" rx="2" fill="'+sun+'" opacity=".76"/>');
+ const object=coast?
+ '<g transform="translate(414 91)"><path d="M-15 11H15L29 156H-29Z" fill="#fff1d4"/><path d="M-18 43H18L21 78H-21ZM-24 112H24L27 143H-27Z" fill="#ca4832"/><path d="M6 11H15L29 156H13Z" fill="#753431" opacity=".24"/><g fill="#203c41"><path d="M-25 0H25V11H-25ZM-18 0V-27H18V0ZM-25-27L0-44 25-27Z"/><rect x="-3" y="-53" width="5" height="15"/><rect x="-4" y="23" width="8" height="12"/><rect x="-5" y="88" width="10" height="17"/></g><path d="M-13-21H-2V-5H-13ZM3-21H13V-5H3Z" fill="#ffdb78"/></g><g transform="translate(208 244)"><path d="M0 0H82L66 14H15Z" fill="#76382a"/><path d="M45-76V-5H6ZM51-58L77-5H51Z" fill="#fff7e0"/></g>':
+ night?repeat(14,j=>pine(341+j*19,289-4*j,80+47*Math.sin(j*4),'#1b4051')):repeat(3,j=>'<g transform="translate('+(51+j*88)+' '+(209+j%2*16)+')"><path d="M0 0L35-32 70 0V45H0Z" fill="#fff0cd"/><path d="M-9 4L34-39 79 4H65L35-22 5 4Z" fill="#7a382a"/><path d="M10 9H24V26H10ZM44 14H59V45H44Z" fill="#754637"/></g>');
+ const front=path('M0 223L46 250 77 257 115 295 192 314 263 365 337 320 379 301 414 282 461 258 506 252 560 225V390H0Z',near)+
+ path('M560 190L514 210 482 234 420 229 381 245 349 254 321 282 276 300 336 295 379 310 439 288 464 292 560 252Z',coast?'#49714c':near)+
+ repeat(9,j=>pine(8+13*j,264+j*7,60+41*Math.cos(j*2),coast?'#215649':near))+
+ repeat(48,j=>'<circle cx="'+(j%2?j*3.2:553-4*j)+'" cy="'+(294+j%7*11+14*Math.sin(j*12))+'" r="'+(2+j%5)+'" fill="'+(night?'#7db3ae':['#f3bc57','#ec8056','#faffdf'][j%3])+'"/>');
+ return '<svg viewBox="0 0 560 370" role="img" aria-label="'+['海岛与灯塔','秋日山村','星空下的湖泊'][i]+'"><rect width="560" height="370" fill="'+sky+'"/>'+
+ (night?repeat(92,j=>'<circle cx="'+(j*41%560)+'" cy="'+(j*j*27%161)+'" r="'+(.7+j%4*.3)+'" fill="#fff4c9"/>'):'<path d="M4 67H96Q92 50 69 53Q45 26 23 55Q9 55 4 67 M238 46H365Q353 31 325 33Q300 3 270 34Q250 30 238 46" fill="#fff2c8" opacity=".68"/>')+
+ '<circle cx="'+(coast?138:309)+'" cy="'+(coast?112:86)+'" r="'+(coast?55:42)+'" fill="'+sun+'"/>'+scape+water+
+ '<g style="filter:drop-shadow(0 5px 2px #182b3640)">'+object+front+'</g>'+
+ (night?'':repeat(4,j=>'<path d="M-15-6Q-6-7 0 0Q4-10 16-10" transform="translate('+(262+j*29)+' '+(79-14*Math.sin(j*2))+') scale('+(1-j*.13)+')" fill="none" stroke="#613f32" stroke-width="3"/>'))+'</svg>'
+}
+function sprig(i){
+ return '<svg class="sprig" aria-hidden="true" viewBox="0 0 230 100"><path fill="none" stroke="#485d35" stroke-width="3" d="M22 96Q87 40 194 32 M65 66Q95 29 119 20M105 49Q145 72 178 73"/>'+
+ repeat(7,k=>'<path transform="translate('+(40+k*19)+' '+(82-k*11+k*k*.62)+') rotate('+(k%2?11:-71)+')" d="M0 0Q23-24 41-7Q17 8 0 0" fill="'+['#7e8b49','#3f6b4b','#a2a95d'][k%3]+'"/>')+
+ [[194,31],[114,24],[171,72]].map(([x,y],k)=>'<g transform="translate('+x+' '+y+') scale('+(k?.74:1)+')">'+repeat(8,a=>'<ellipse cy="-13" rx="6.8" ry="12" transform="rotate('+a*45+')" fill="'+['#d76849','#e39c33','#7589af'][i]+'"/>')+'<circle r="8" fill="#ffcd62"/></g>').join('')+'<path d="M39 39L68 29 90 82 61 93Z" fill="#e0c07b" opacity=".7"/></svg>'
+}
+function show(){
+ const d=days[n],num=pad(n+1);
+ book.innerHTML='<article class="side left"><div class="label">FIELD NOTES &nbsp; / &nbsp; '+num+'</div><div class="photo">'+art(n)+'<span class="tape"></span><span class="caption">'+['By the sea','Autumn light','Under the stars'][n]+'</span></div><button type="button" class="ticket" aria-pressed="'+!!d.mark+'"><span><span class="serial">TRAVEL PASS &nbsp; · &nbsp; No. 00'+num+'</span><br><strong>'+['海岸线','山谷线','星夜线'][n]+' &nbsp; → &nbsp; 单程</strong><br><span class="serial">'+d.date.replaceAll('-',' / ')+'</span></span><span class="stub"><i></i><span>'+(d.mark?'已盖章':'戳我盖章')+'</span></span><span class="seal'+(d.mark?' on':'')+'"><small>ARRIVED</small><b>已到达</b><small>✦ &nbsp; '+num+' &nbsp; ✦</small></span></button></article>'+
+ '<article class="side right"><div class="date"><span class="num">TRIP '+num+'</span>'+d.date.replaceAll('-',' . ')+'</div><h2></h2><div class="note" tabindex="0"></div><div class="bottom">'+sprig(n)+'<span class="folio">— '+num+' —</span></div></article>';
+ $('h2').textContent=d.place;
+ $('.note').textContent=d.memo;
+ $('#count').textContent=num+' / 03';
+ $('.ticket').onclick=()=>{
+ if(busy)return;
+ d.mark=!d.mark;
+ $('.seal').classList.toggle('on',d.mark);
+ $('.seal').classList.toggle('hit',d.mark);
+ $('.stub span').textContent=d.mark?'已盖章':'戳我盖章';
+ $('.ticket').setAttribute('aria-pressed',!!d.mark)
+ };
+}
+const narrow=()=>matchMedia('(max-width:760px)').matches;
+async function flip(dir){
+ if(busy||dialog.open)return;
+ busy=true;
+ $('.seal').classList.remove('hit');
+ const previous=[...book.children],forward=dir===1;
+ n=(n+3+dir)%3;
+ const quiet=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ try{
+ if(quiet){show();return}
+ if(narrow()){
+ await book.animate([{transform:'rotateY(0)'},{transform:'perspective(1200px) rotateY('+dir*-85+'deg)',opacity:.6}],{duration:212,easing:'ease-in'}).finished;
+ show();
+ await book.animate([{transform:'perspective(1200px) rotateY('+dir*85+'deg)',opacity:.6},{transform:'rotateY(0)'}],{duration:270,easing:'ease-out'}).finished;
+ return
+ }
+ show();
+ // 纸叶正反面分别显示两页，绕书脊转过半圈。
+ const leaf=document.createElement('div');
+ leaf.className='pageTurn';leaf.inert=true;
+ const back=book.children[forward?0:1].cloneNode(true), still=previous[forward?0:1];
+ leaf.append(previous[forward?1:0],back);book.append(still,leaf);
+ const motion=leaf.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(-83deg) skewY(-3deg)',offset:.47},{transform:'rotateY(-180deg)'}],{duration:820,direction:forward?'normal':'reverse',easing:'cubic-bezier(.42,.03,.22,1)'});
+ const shade=()=>{if(motion.playState==='running'){const t=motion.effect.getComputedTiming().progress;leaf.style.setProperty('--shade',Math.sin(t*Math.PI));requestAnimationFrame(shade)}};
+ requestAnimationFrame(shade);
+ setTimeout(()=>still.remove(),358);
+ await motion.finished;leaf.remove();still.remove()
+ }finally{busy=false}
+}
+function notice(msg){clearTimeout(timer);$('#msg').textContent=msg;timer=setTimeout(()=>$('#msg').textContent='',3500)}
+$('#prev').onclick=()=>flip(-1);$('#next').onclick=()=>flip(1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')flip(1);if(e.key==='ArrowLeft')flip(-1)});
+let start;
+book.ontouchstart=e=>{start=e.touches[0]};
+book.ontouchend=e=>{if(!start)return;const t=e.changedTouches[0],x=t.clientX-start.clientX;if(Math.abs(x)>54&&Math.abs(x)>Math.abs(t.clientY-start.clientY)*1.6){e.preventDefault();flip(x<0?1:-1)}start=null};
+$('#edit').onclick=()=>{if(busy)return;for(const k of ['place','date','memo'])form.elements[k].value=days[n][k];dialog.showModal()};
+$('#cancel').onclick=()=>dialog.close();
+form.onsubmit=e=>{
+ e.preventDefault();
+ const d=Object.fromEntries(new FormData(form));
+ d.place=d.place.trim();d.memo=d.memo.trim();
+ if(!d.place||!d.memo){form.elements[!d.place?'place':'memo'].focus();return}
+ Object.assign(days[n],d);dialog.close();show();notice('已写入本页，保存副本即可留存')
+};
+$('#save').onclick=()=>{
+ const clone=original.cloneNode(true);
+ clone.querySelector('#saved').textContent=JSON.stringify({page:n,entries:days});
+ const url=URL.createObjectURL(new Blob(['<!doctype html>\n',clone.outerHTML],{type:'text/html;charset=utf-8'}));
+ const link=document.createElement('a');link.href=url;link.download='旅行手账-'+days[n].date+'.html';link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),15000)
+};
+show();
+</script>
+</html>

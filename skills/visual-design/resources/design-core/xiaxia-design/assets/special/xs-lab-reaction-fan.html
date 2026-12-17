@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>弧形表情反应 · 交互特写</title><link rel="icon" href="data:,"><style>
+*{box-sizing:border-box}
+:root{--font:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;--paper:#fff;--ink:#18283f;--muted:#617084;--line:#b5c5ce;--accent:#225ccc;--on:#fff;--soft:#e9efff;--radius:22px;--r:12px;--shadow:0 15px 40px #1232;--ease:cubic-bezier(.22,.84,.25,1);--x:25%;--y:10%}
+html,body{margin:0}
+body{font:clamp(12px,3.2vw,15px)/1.42 var(--font);color:var(--ink);background:var(--bg,#dce8f2);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,input,textarea,select{font:inherit;color:inherit;background:transparent;border:0;min-width:0;padding:0;accent-color:var(--accent)}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+button:disabled{cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#stage{display:grid;min-height:100vh;min-height:100dvh;place-items:center;isolation:isolate}
+.panel{width:min(88vw,390px);padding:clamp(12px,4.2vw,22px);border-radius:var(--radius);background:var(--paper);box-shadow:var(--shadow);border:1px solid var(--rim,transparent);position:relative}
+.btn{padding:.65em 1em;background:var(--soft);color:var(--ink);border-radius:var(--r);font-weight:600;transition:scale .24s var(--ease),box-shadow .24s,filter .24s}
+.btn.primary{background:var(--accent);color:var(--on)}
+.btn:active:not(:disabled){scale:.955}
+.row,.spread{display:flex;align-items:center;gap:8px}
+.spread{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:10px}
+.muted{color:var(--muted)}
+.tiny{font-size:.82em}
+@media(hover:hover){.btn:hover:not(:disabled){filter:brightness(1.065)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+:root{--bg:#F2F0FF}
+
+
+</style></head>
+<body><main id="stage" aria-label="弧形表情反应 · 交互特写"></main><script>
+"use strict";
+
+
+function mount(render){const root=document.querySelector("#stage");const c={"styleId":"xs-lab","style":"交互特写","topic":"","items":[""]};render(root,c);}
+// {"name":"弧形表情反应","category":"icon-actions","term":"long-press","hex":"#F2F0FF","hint":"轻点笑脸点赞，长按后沿扇面滑动，松手选中，滑出取消。按 ↑ 展开、← → 选取、回车确认，右下角可调参数。"}
+mount((root)=>{
+  // 所有表情由本地矢量笔画绘制，回应仅在本页生效。
+  const faces=['点赞','喜欢','大笑','惊喜','庆祝','心动','感动','酷']
+  const gradient=(id,from,to)=>`<radialGradient id="${id}" cx=".35" cy=".22" r=".86"><stop stop-color="${from}"/><stop offset="1" stop-color="${to}"/></radialGradient>`
+  const sparkle='M0 -9Q1 -1 8 0Q1 1 0 9Q-1 1 -8 0Q-1 -1 0 -9'
+  const heart='M32 56C27 52 6 39 6 24C6 7 25 5 32 17C40 4 58 8 58 24C58 38 38 52 32 56Z'
+  const star='M0 -9L3 -3 9 -3 4 1 6 8 0 5-6 8-4 1-9-3-3-3Z'
+  const line=(d,color='#472139',width=3.4)=>`<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`
+  const eye=x=>`<ellipse cx="${x}" cy="27" rx="3.6" ry="5.5" fill="#4a2738"/><circle cx="${x-.8}" cy="25" r="1.15" fill="#fff"/>`
+  const smile='<path fill="#522138" d="M15 34Q32 40 49 34C46 57 18 57 15 34Z"/><path fill="#ff7387" d="M23 46Q32 40 41 46Q32 55 23 46Z"/><path fill="white" d="M17 35Q32 40 47 35L45 39Q32 43 19 39Z"/>'
+  const base='<circle cx="32" cy="32" r="28" fill="url(#rfSun)"/><ellipse cx="22" cy="12" rx="9" ry="3" fill="#fff" opacity=".46" transform="rotate(-23 22 12)"/><g fill="#fc7943" opacity=".55"><ellipse cx="13" cy="35" rx="5" ry="3.5"/><ellipse cx="51" cy="35" rx="5" ry="3.5"/></g>'
+  const svg=d=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+d+'</svg>'
+  const art=[
+    svg('<g transform="rotate(-11 32 32)"><path fill="url(#rfSun)" stroke="#f59c1d" stroke-width="1.8" d="M17 27C24 25 30 17 31 7C32 2 39 3 41 9Q43 17 39 24L53 24Q60 24 57 33L53 50Q52 56 44 56H28L17 53Z"/><rect x="6" y="25" width="14" height="31" rx="5" fill="url(#rfViolet)"/><circle cx="13" cy="49" r="2.2" fill="#fff"/>'+line('M49 32h7M47 40h7M45 48h7','#e39420',2)+line('M26 28Q33 24 35 14','#fff5b3',3)+'</g>'),
+    svg('<path fill="url(#rfRose)" d="'+heart+'"/>'+line('M13 25Q13 16 21 16','#ffdde8',4)),
+    svg(base+line('M13 28Q20 18 26 27M38 27Q45 18 51 28')+smile+'<path fill="#53c5ff" d="M13 28C4 29 0 36 4 39Q13 44 13 28M51 28C60 29 64 36 60 39Q51 44 51 28"/>'),
+    svg(base+eye(21)+eye(43)+line('M15 18Q19 13 24 15M40 15Q45 13 49 18','#9f531f',2.7)+'<ellipse cx="32" cy="43" rx="7" ry="9" fill="#672a32"/><ellipse cx="32" cy="48" rx="4.4" ry="2.5" fill="#ff8088"/>'),
+    svg('<path d="M7 58 18 18 47 46Z" fill="url(#rfRose)"/><path fill="#ffe468" d="M10 47 13 37 26 52 18 55ZM15 30 17 23 42 47 34 50Z"/><ellipse cx="32" cy="32" rx="20" ry="7" transform="rotate(44 32 32)" fill="#6a35ca" stroke="#fa909f" stroke-width="3"/>'+line('M28 25Q21 17 27 14T27 5','#a46eff',4)+line('M35 29Q47 14 53 18T59 10','#ff9829',3.8)+line('M38 35Q44 29 54 34','#2ac6b5',4)+'<path d="'+star+'" transform="translate(42 9) scale(.76)" fill="#ff589d"/><path d="'+star+'" transform="translate(56 45) scale(.6)" fill="#ffb219"/><circle cx="10" cy="11" r="4" fill="#3ab7ef"/>'),
+    svg(base+'<path d="'+heart+'" fill="url(#rfRose)" transform="translate(6 12) scale(.42)"/><path d="'+heart+'" fill="url(#rfRose)" transform="translate(31 12) scale(.42)"/>'+smile),
+    svg(base+eye(21)+eye(43)+line('M15 17Q21 18 25 13M39 13Q43 18 49 17','#9f531f',2.5)+line('M25 43Q32 37 39 43')+'<path d="M48 33Q38 46 47 49Q57 49 48 33" fill="#52b4ff"/>'),
+    svg(base+'<path fill="#30283f" d="M7 21Q32 19 57 21L56 26 54 27C52 41 36 38 35 26H29C27 39 12 40 10 27L8 26Z"/>'+line('M16 29l5-5M41 29l5-5','#fff',2.5)+line('M24 43Q37 49 43 39'))
+  ]
+  const smiley=svg('<g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><circle cx="32" cy="32" r="23"/><path d="M21 38Q32 51 43 38M24 24v3M40 24v3"/></g>')
+  const settings=[
+    ['count','数量',3,8,1,6,' 个'],['arc','展开角度',94,168,2,138,'°'],
+    ['radius','半径',75,116,1,100,'%'],['hold','长按时间',150,700,10,310,' ms'],
+    ['spring','弹簧力度',180,740,10,430,''],['bounce','回弹',0,100,1,56,'%'],
+    ['lag','错峰间隔',0,85,5,30,' ms'],['pop','飞星强度',0,100,1,70,'%']
+  ]
+  const cfg=Object.fromEntries(settings.map(([id,,,,,value])=>[id,value]))
+  const params=settings.map(([id,name,min,max,step,value,unit])=>`<label><span>${name}<output for="rf-${id}">${value}${unit}</output></span><input id="rf-${id}" data-opt="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"></label>`).join('')
+  root.innerHTML=`<style>
+    body,#stage{background:#f2f0ff;color:#21194d}
+    #stage{background:radial-gradient(ellipse at 48% 47%,#fffefa 0%,#f9f8ff 45%,#ebe8fe 100%);font:500 clamp(12px,3vw,15px)/1.38 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:grid;place-items:center}
+    .rf,.rf *{box-sizing:border-box}
+    .rf{position:relative;width:min(100%,680px);height:min(100dvh,490px);isolation:isolate;user-select:none;-webkit-touch-callout:none;color:#322453}
+    .rf [hidden]{display:none!important}.rf svg{display:block;width:100%;height:100%;pointer-events:none}
+    .rf button{font:inherit;color:inherit;background:transparent;padding:0;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    .rf button:focus-visible,.rf input:focus-visible{outline:2px solid #6741ef;outline-offset:4px}
+    .rf .rf-lines{position:absolute;inset:0;pointer-events:none;transition:opacity .24s}
+    .rf .rf-part,.rf .rf-trigger{position:absolute;left:var(--cx);top:var(--cy);border-radius:50%;display:grid;place-items:center;touch-action:none;translate:-50% -50%}
+    .rf .rf-part{width:var(--d);height:var(--d);border:1px solid #fff;background:linear-gradient(150deg,#fffffffc,#fdfbffed);padding:calc(var(--d)*.07);box-shadow:0 2px 2px #7756aa1f,0 7px 16px #4824801f,inset 0 -3px 4px #e4dbfa69;z-index:2;transition:box-shadow .15s,background .15s}
+    .rf .rf-part svg{filter:drop-shadow(0 2px 1px #945a3618);transition:scale .21s cubic-bezier(.27,1.58,.49,1)}
+    .rf .rf-part[data-hot="true"]{box-shadow:0 0 0 3px #7861f8,0 10px 19px #7453dd42;z-index:3;background:#fff}
+    .rf .rf-part[data-hot="true"] svg{scale:1.08}
+    .rf .rf-trigger{width:var(--hub);height:var(--hub);padding:calc(var(--hub)*.13);z-index:5;color:#fff;background:radial-gradient(120% 115% at 36% 4%,#a790ff,#684bfa 60%,#462ada);box-shadow:0 2px 0 #4427c5,inset 0 2px 2px #ffffff85,0 6px 15px #5d3acf43,0 0 0 7px #ddd7fc73;transition:scale .17s,box-shadow .22s}
+    .rf-trigger::before{position:absolute;content:"";inset:-8px;border-radius:50%;border:2px solid #8565ff;opacity:0;scale:.76;transition:opacity .18s,scale .33s}
+    .rf-trigger[data-hold=true]{scale:.91}.rf-trigger[data-hold=true]::before{opacity:.7;scale:1.17}
+    .rf .rf-trigger[data-selected=true]{background:linear-gradient(120deg,#fff,#fff8ef);box-shadow:0 3px 0 #dfd7ff,0 7px 18px #7453dd42,0 0 0 5px #e7e2ff}
+    .rf .rf-bottom{position:absolute;left:4%;right:4%;bottom:4%;display:flex;align-items:center;justify-content:space-between;gap:4px;color:#665b82;z-index:6}
+    .rf .rf-help{font-size:.89em;text-align:center;flex:1;letter-spacing:.04em}
+    .rf .rf-count,.rf .rf-gear{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:4.6em;height:2.35em;border:1px solid #fff;background:#ffffffad;box-shadow:0 2px 9px #594f8b12;color:#51427b;border-radius:20px;font-size:.87em;line-height:1}
+    .rf .rf-count svg,.rf .rf-gear svg{width:1.53em;height:1.53em}
+    .rf .rf-gear:hover,.rf .rf-count:hover{box-shadow:0 0 0 1px #a898ed}
+    .rf .rf-name{pointer-events:none;position:absolute;left:50%;top:calc(var(--cy) - var(--hub)*1.04);translate:-50% -50%;z-index:3;font-size:.9em;font-weight:650;letter-spacing:.08em;color:#483892}
+    .rf .rf-particle{position:absolute;left:var(--cx);top:var(--cy);translate:-50% -50%;width:10px;height:10px;pointer-events:none;z-index:7}
+    .rf .rf-prefs{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:#f2efff75;backdrop-filter:blur(9px)}
+    .rf .rf-panel{width:min(94%,410px);background:#fff;border:1px solid #fff;border-radius:18px;padding:clamp(10px,4vh,22px);box-shadow:0 12px 38px #39226923}
+    .rf .rf-top,.rf .rf-panel label span{display:flex;gap:9px;align-items:center;justify-content:space-between}
+    .rf .rf-top strong{flex:1;font-size:1.04em}
+    .rf .rf-top button{font-size:.88em;background:#efeafe;color:#523db2;padding:.55em .84em;border-radius:13px}
+    .rf .rf-top button:last-child{background:#6546e8;color:white}
+    .rf .rf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,3vh,13px) 18px;margin-top:clamp(8px,3.6vh,18px)}
+    .rf .rf-grid label{display:grid;gap:3px;font-size:.88em}
+    .rf .rf-grid output{font-size:.95em;color:#6741cd;font-variant-numeric:tabular-nums}
+    .rf .rf-grid input{cursor:pointer;width:100%;min-width:0;accent-color:#6e4ee4;height:1.32em;margin:0}
+    @media(max-height:229px){.rf .rf-grid{gap:3px 14px;margin-top:5px}.rf .rf-grid label{gap:1px;font-size:10px}.rf .rf-grid input{height:12px}.rf .rf-panel{padding:8px 12px}.rf .rf-top button{padding:.43em .7em}.rf .rf-help{font-size:.84em}}
+    @media(prefers-reduced-motion:reduce){.rf *{transition:none!important;animation:none!important}}
+  </style>
+  <section class="rf" aria-label="表情回应">
+    <svg class="rf-lines" aria-hidden="true"><defs>${gradient('rfSun','#fff091','#ffae17')}${gradient('rfViolet','#ae9aff','#5f43ee')}${gradient('rfRose','#ff909f','#ec194e')}</defs><g></g></svg>
+    <div class="rf-name" aria-hidden="true"></div>
+    <button class="rf-trigger" type="button" data-test aria-haspopup="menu" aria-controls="rf-menu" aria-expanded="true" aria-label="轻点点赞，长按或按上方向键选表情">${smiley}</button>
+    <div id="rf-menu" role="menu" aria-label="选择表情"></div>
+    <div class="rf-bottom">
+      <button type="button" class="rf-count" aria-label="点赞">${art[0]}<span>12</span></button>
+      <span class="rf-help" role="status">轻点点赞 · 长按滑选</span>
+      <button class="rf-gear" type="button" aria-label="调节扇形参数" aria-expanded="false">${svg(line('M12 18h40M12 45h40M24 10v16M42 37v16','currentColor',5))}调节</button>
+    </div>
+    <div class="rf-prefs" hidden>
+      <section class="rf-panel" role="dialog" aria-modal="true" aria-label="动效参数">
+        <div class="rf-top"><strong>回应动效</strong><button type="button">复原</button><button type="button">完成</button></div>
+        <div class="rf-grid">${params}</div>
+      </section>
+    </div>
+  </section>`
+  const $=s=>root.querySelector(s), box=$('.rf'),hub=$('.rf-trigger'),menu=$('#rf-menu'),guides=$('.rf-lines')
+  const prefs=$('.rf-prefs'),gear=$('.rf-gear'),help=$('.rf-help'),counter=$('.rf-count'),name=$('.rf-name')
+  const prefer=matchMedia('(prefers-reduced-motion: reduce)')
+  const clamp=(n,l,h)=>Math.max(l,Math.min(n,h))
+  const el=(html,cls)=>{const node=document.createElement('i');node.className=cls;node.innerHTML=html;return node}
+  let cx=0,cy=0,r=0,d=0,size=0,arc=0,open=true,hot=-1,chosen=-1
+  let timer=0,frame=0,last=0,active=null,hold=false,keys=false,dragged=false
+  const parts=art.map((drawing,i)=>{
+    const b=document.createElement('button')
+    b.className='rf-part';b.type='button';b.innerHTML=drawing;b.tabIndex=-1
+    b.setAttribute('role','menuitemradio');b.setAttribute('aria-label',faces[i]);b.setAttribute('aria-checked','false')
+    b.id='rf-choice-'+i;menu.append(b)
+    b.onpointerenter=e=>{if(open&&!active&&e.pointerType!=='touch')highlight(i)}
+    b.onpointerleave=()=>{if(!active&&hot===i)highlight(-1)}
+    b.onclick=()=>{if(open)select(i)}
+    b.onfocus=()=>{if(open)highlight(i)}
+    return {b,x:0,y:0,p:1,speed:0,at:0}
+  })
+  function highlight(i){
+    if(hot===i)return
+    hot=i
+    parts.forEach(({b},k)=>b.dataset.hot=k===i)
+    name.textContent=i<0?'':faces[i]
+    if(i<0)menu.removeAttribute('aria-activedescendant')
+    else menu.setAttribute('aria-activedescendant',parts[i].b.id)
+    schedule()
+  }
+  function pose(part,i){
+    const p=part.p, weight=hot===i?1:0
+    const travel=clamp(p,0,1.105),zoom=clamp(p*1.16,.08,1)+weight*.09
+    const limit=cx-d*zoom*.5-4
+    const x=clamp(part.x*travel,-limit,limit), y=Math.max(-cy+d*zoom*.5+5,part.y*travel-weight*5)
+    const twist=(1-p)*(i-(cfg.count-1)/2)*15
+    part.b.style.transform='translate('+x.toFixed(2)+'px,'+y.toFixed(2)+'px) rotate('+twist.toFixed(1)+'deg) scale('+zoom.toFixed(3)+')'
+    part.b.style.opacity=clamp(p*2,0,1)
+    part.b.style.pointerEvents=open&&p>.5?'auto':'none'
+  }
+  // 以短步长积分阻尼弹簧。来回快速切换时沿用当前速度，不强行重置到端点。
+  function step(now){
+    const duration=Math.min(.045,Math.max(.001,(now-last)/1000))
+    last=now;frame=0
+    let again=false
+    const damping=2*Math.sqrt(cfg.spring)*(1-cfg.bounce*.0067)
+    const target=Number(open)
+    parts.forEach((part,i)=>{
+      if(i>=cfg.count)return
+      if(prefer.matches){part.p=target;part.speed=0}
+      else if(now<part.at)again=true
+      else{
+        let remaining=duration
+        while(remaining>0){
+          const dt=Math.min(1/150,remaining)
+          part.speed+=((target-part.p)*cfg.spring-part.speed*damping)*dt
+          part.p+=part.speed*dt;remaining-=dt
+        }
+        if(Math.abs(target-part.p)<.0008&&Math.abs(part.speed)<.016){part.p=target;part.speed=0}
+        else again=true
+      }
+      pose(part,i)
+    })
+    if(again)frame=requestAnimationFrame(step)
+  }
+  function schedule(){if(!frame){last=performance.now();frame=requestAnimationFrame(step)}}
+  function layout(){
+    const w=box.clientWidth,h=box.clientHeight
+    cx=w/2;cy=h*.705
+    size=clamp(Math.min(w*.15,h*.204),38,78)
+    arc=cfg.arc*Math.PI/180
+    // 窄画面优先防止遮挡。收拢夹角时先伸长半径，再按弦长限制表情直径。
+    const factor=2*Math.sin(arc/(2*(cfg.count-1)))
+    const bound=Math.min(cy*.81,(cx-9)/(Math.sin(arc/2)+.22))
+    const target=Math.min(Math.max(h*.495*cfg.radius/100,30/factor),bound)
+    r=Math.max(size*.99,target)
+    d=Math.min(r*factor*.84,Math.min(h*.213,76),2*(cx-r*Math.sin(arc/2)-6))
+    for(const [k,value] of Object.entries({cx,cy,d,hub:size}))box.style.setProperty('--'+k,value+'px')
+    const path=[]
+    parts.forEach((part,i)=>{
+      part.b.hidden=i>=cfg.count
+      if(part.b.hidden)return
+      const theta=(i/(cfg.count-1)-.5)*arc
+      part.x=Math.sin(theta)*r;part.y=-Math.cos(theta)*r
+      path.push([cx+part.x,cy+part.y])
+      pose(part,i)
+    })
+    const from=path[0],to=path.at(-1)
+    const star=(x,y,scale,color)=>`<path fill="${color}" transform="translate(${x},${y}) scale(${scale})" d="${sparkle}"/>`
+    guides.setAttribute('viewBox','0 0 '+w+' '+h)
+    guides.querySelector('g').innerHTML=`<path fill="none" d="M${from} A${r} ${r} 0 0 1 ${to}" stroke="#b1a2f2" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/>`+
+      star(cx-r*.95,cy-r*.86,.82,'#f6b73d')+star(cx-r*.82,cy-r*.99,.48,'#a18df5')+star(cx+r*.95,cy-r*.92,.75,'#a28af5')+star(cx+r*.83,cy-r*.78,.38,'#f9b655')
+  }
+  function unfold(yes,replay=false){
+    open=yes
+    const now=performance.now()
+    hub.setAttribute('aria-expanded',yes)
+    menu.setAttribute('aria-hidden',!yes)
+    guides.style.opacity=yes?1:0
+    highlight(-1)
+    parts.forEach((part,i)=>{
+      if(replay){part.p=.07;part.speed=0}
+      part.at=now+cfg.lag*(yes?i:(cfg.count-i-1)*.53)
+    })
+    schedule()
+  }
+  function flick(node,frames,duration){
+    if(prefer.matches||!node.animate)return
+    return node.animate(frames,{duration,easing:'cubic-bezier(.23,.74,.25,1)'})
+  }
+  function fireworks(){
+    if(!cfg.pop||prefer.matches)return
+    const palette=['#9466ff','#ff8e38','#ffc11b','#ff548e','#40bfac']
+    for(let i=0;i<14;i++){
+      const theta=i*Math.PI/7
+      const distance=size*(.78+cfg.pop*.009*(.5+(i%3)/3))
+      const x=Math.cos(theta)*distance,y=Math.sin(theta)*distance
+      const node=el(svg(`<path transform="translate(32 32) scale(3.6)" fill="${palette[i%5]}" d="${i%3?star:sparkle}"/>`),'rf-particle')
+      box.append(node)
+      const fx=flick(node,[{opacity:0,transform:'scale(.1)'},{opacity:1,offset:.25},{opacity:0,transform:'translate('+x+'px,'+y+'px) rotate('+i*41+'deg) scale('+(i%2?.5:1.55)+')'}],480+i%4*65)
+      if(fx)fx.onfinish=()=>node.remove();else node.remove()
+    }
+  }
+  function select(i){
+    const clear=chosen===i
+    chosen=clear?-1:i
+    unfold(false)
+    hub.dataset.selected=!clear;hub.dataset.response=clear?'none':faces[i]
+    hub.innerHTML=clear?smiley:art[i]
+    hub.append(halo)
+    hub.setAttribute('aria-label',(clear?'已撤回':'已选'+faces[i])+'，长按或按上方向键选表情')
+    counter.innerHTML=(clear?art[0]:art[i])+'<span>'+(clear?12:13)+'</span>'
+    counter.setAttribute('aria-label',clear?'点赞':'撤回'+faces[i])
+    parts.forEach(({b},k)=>b.setAttribute('aria-checked',chosen===k))
+    help.textContent=clear?'已撤回 · 长按滑选':'已回应「'+faces[i]+'」'
+    name.textContent=''
+    if(!clear)fireworks()
+    flick(hub,[{scale:.75},{scale:1+cfg.pop*.003,offset:.52},{scale:.97,offset:.79},{scale:1}],400)
+    flick(counter,[{transform:'translateY(5px)'},{transform:'translateY(-3px)'},{transform:'none'}],310)
+    if(menu.contains(document.activeElement))hub.focus({preventScroll:true})
+  }
+  function hit(x,y){
+    const rect=box.getBoundingClientRect()
+    const dx=x-rect.left-cx,dy=y-rect.top-cy
+    const distance=Math.hypot(dx,dy),angle=Math.atan2(dx,-dy)
+    if(distance<Math.max(size*.62,r*.48)||distance>r+Math.max(d*.9,22)||Math.abs(angle)>arc/2+.18)return -1
+    return clamp(Math.round((angle/arc+.5)*(cfg.count-1)),0,cfg.count-1)
+  }
+  function reset(){
+    clearTimeout(timer);active=null;hold=false;keys=false;dragged=false;hub.dataset.hold=false
+  }
+  function close(){
+    reset();unfold(false);help.textContent='轻点点赞 · 长按滑选'
+  }
+  // 表情扇拖选时用迟滞避免在两档边界反复跳动。
+  const halo=document.createElement('span')
+  Object.assign(halo.style,{position:'absolute',inset:'-8px',borderRadius:'100%',pointerEvents:'none',background:'conic-gradient(#8566f8 0deg,transparent 0deg)',mask:'radial-gradient(circle closest-side,transparent 91%,#000 93%)'})
+  hub.append(halo)
+  help.setAttribute('role','status')
+  function begin(keyboard){
+    let start=performance.now()
+    if(!prefer.matches)requestAnimationFrame(function rise(now){
+      if(hub.dataset.hold!=='true'||hold){halo.style.opacity=0;return}
+      halo.style.opacity=1
+      halo.style.background='conic-gradient(#8566f8 '+Math.min(360,(now-start)/cfg.hold*360)+'deg,transparent 0deg)'
+      requestAnimationFrame(rise)
+    })
+    hold=false;dragged=false;keys=keyboard
+    hub.dataset.hold=true
+    clearTimeout(timer)
+    timer=setTimeout(()=>{
+      hold=true;unfold(true)
+      if(keyboard)highlight(Math.floor(cfg.count/2))
+      else if(active)highlight(hit(active.x,active.y))
+      help.textContent=keyboard?'方向键选择 · 回车确认':'滑动选择 · 移出取消'
+    },cfg.hold)
+  }
+  hub.onpointerdown=e=>{
+    if(e.button!==0||active||keys)return
+    e.preventDefault()
+    active={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY}
+    hub.setPointerCapture(e.pointerId);begin(false)
+  }
+  hub.onpointermove=e=>{
+    if(e.pointerId!==active?.id)return
+    active.x=e.clientX;active.y=e.clientY
+    if(Math.hypot(active.x-active.x0,active.y-active.y0)>10)dragged=true
+    if(hold){
+      const hover=hit(active.x,active.y)
+      if(hot>=0&&hover>=0&&hover!==hot){
+        const q=box.getBoundingClientRect()
+        const u=(Math.atan2(active.x-q.left-cx,cy+q.top-active.y)/arc+.5)*(cfg.count-1)
+        if(Math.abs(u-hot)<.6)return
+      }
+      highlight(hover)
+    }
+  }
+  hub.onpointerup=e=>{
+    if(e.pointerId!==active?.id)return
+    const last=hit(e.clientX,e.clientY)
+    const choice=hold?(last>=0&&hot>=0&&Math.hypot(active.x-e.clientX,active.y-e.clientY)<3?hot:last):dragged?-1:0
+    reset()
+    if(choice>=0)select(choice);else close()
+  }
+  hub.onlostpointercapture=hub.onpointercancel=e=>{if(e.pointerId===active?.id)close()}
+  hub.oncontextmenu=e=>e.preventDefault()
+  hub.onclick=e=>{if(!e.detail&&!active&&!keys)select(0)}
+  counter.onclick=()=>select(Math.max(chosen,0))
+  function settingsOpen(yes){
+    reset();prefs.hidden=!yes;gear.setAttribute('aria-expanded',yes)
+    for(const child of box.children)if(child!==prefs)child.inert=yes
+    if(yes){
+      unfold(true)
+      flick($('.rf-panel'),[{opacity:0,transform:'translateY(9px) scale(.97)'},{opacity:1,transform:'none'}],260)
+      $('.rf-prefs input').focus({preventScroll:true})
+    }else{
+      help.textContent='轻点点赞 · 长按滑选'
+      layout();unfold(true,true);gear.focus({preventScroll:true})
+    }
+  }
+  function sync(){
+    for(const [id,,,,,,unit] of settings){
+      const input=$('#rf-'+id)
+      input.value=cfg[id];input.previousElementSibling.querySelector('output').textContent=cfg[id]+unit
+    }
+    layout()
+  }
+  gear.onclick=()=>settingsOpen(true)
+  prefs.onclick=e=>{if(e.target===prefs)settingsOpen(false)}
+  $('.rf-top button:last-child').onclick=()=>settingsOpen(false)
+  $('.rf-top button:first-of-type').onclick=()=>{for(const [id,,,,,value] of settings)cfg[id]=value;sync()}
+  prefs.oninput=e=>{
+    if(!e.target.dataset.opt)return
+    cfg[e.target.dataset.opt]=+e.target.value;sync()
+  }
+  root.addEventListener('pointerdown',e=>{
+    if(prefs.hidden&&!e.target.closest('button,.rf-panel')&&!active)close()
+  })
+  root.addEventListener('keydown',e=>{
+    if(!prefs.hidden){
+      if(e.key==='Escape')settingsOpen(false)
+      return
+    }
+    if(e.key==='Escape'){e.preventDefault();close();hub.focus({preventScroll:true});return}
+    if(e.target!==hub&&!menu.contains(e.target))return
+    if(e.key==='Home'||e.key==='End'){
+      e.preventDefault(); if(!open)unfold(true); highlight(e.key==='Home'?0:cfg.count-1);return
+    }
+    if(e.key===' '&&e.target===hub){
+      e.preventDefault()
+      if(!e.repeat&&!keys&&!active)begin(true)
+      return
+    }
+    if(['ArrowUp','ArrowRight','ArrowLeft','ArrowDown'].includes(e.key)){
+      e.preventDefault()
+      if(e.key==='ArrowDown'){close();return}
+      if(!open)unfold(true)
+      if(keys){hold=true;dragged=true;clearTimeout(timer)}
+      const i=hot<0?Math.floor(cfg.count/2):hot
+      highlight(e.key==='ArrowUp'?i:(i+(e.key==='ArrowRight'?1:-1)+cfg.count)%cfg.count)
+      help.textContent='方向键选择 · 回车确认'
+      return
+    }
+    if(open&&e.key==='Enter'&&hot>=0){e.preventDefault();const i=hot;reset();select(i)}
+    else if(open&&/^[1-8]$/.test(e.key)&&+e.key<=cfg.count){e.preventDefault();reset();select(+e.key-1)}
+  })
+  hub.onkeyup=e=>{
+    if(e.key!==' '||!keys)return
+    e.preventDefault()
+    const choice=!hold?0:dragged?hot:-1
+    reset();if(choice>=0)select(choice)
+  }
+  hub.onblur=()=>{if(keys)close()}
+  layout()
+  new ResizeObserver(layout).observe(box)
+})
+
+</script></body></html>

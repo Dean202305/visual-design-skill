@@ -1,0 +1,2075 @@
+<!doctype html>
+<html lang="zh-CN" data-xx-bg="dark" style="--xx-bg:#0E1015">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>激光输入框</title>
+  <style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0E1015;--fg:#f3f2f7;--muted:#b9b6c7;--card:#151621;--border:#2d2f40;--accent:#c8aa6e;--btn-bg:#1c1e2b;--btn-hover:#292c3e;--input-bg:#12131d}
+body.theme-light{color-scheme:light;--bg:#0E1015;--fg:#231f1b;--muted:#686055;--card:#fbf8f2;--border:#d8d0c0;--accent:#9e7838;--btn-bg:#efeae0;--btn-hover:#e5ddce;--input-bg:#fffdf9}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"PingFang SC","Hiragino Sans GB",sans-serif}
+main{height:100dvh;max-height:100dvh;width:min(100%,1040px);margin:0 auto;padding:clamp(8px,1.8vh,18px) clamp(10px,2vw,24px);display:flex;flex-direction:column;gap:8px;overflow:hidden}
+body.is-embed main{padding:8px 10px;gap:6px}
+body.is-embed header{display:none}
+header{flex:0 0 auto;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0}
+h1{font-size:clamp(18px,2.4vw,26px);font-weight:650;letter-spacing:-.02em;line-height:1.2;margin:0}
+.sub{font-size:12.5px;color:var(--muted)}
+.stage{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.stage canvas{display:block;max-width:100%;max-height:100%;width:auto;height:auto;aspect-ratio:4/3;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.14);touch-action:none;cursor:pointer}
+.stage canvas:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+fieldset{flex:0 0 auto;min-width:0;border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+#timeline,#actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px;flex:1 1 auto;min-width:0}
+button,input,output{font:inherit}
+button{border:1px solid var(--border);background:var(--btn-bg);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px;line-height:1.3;white-space:nowrap;transition:background .15s,border-color .15s,transform .08s}
+button:hover{background:var(--btn-hover)}
+button:active{transform:translateY(1px)}
+button[aria-pressed=true],#mode{border-color:var(--accent);font-weight:600}
+#sound[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=range]{flex:1 1 110px;min-width:80px;max-width:240px;accent-color:var(--accent);vertical-align:middle}
+#imeInput{flex:1 1 170px;min-width:140px;max-width:290px;height:32px;padding:0 11px;border-radius:8px;border:1px solid var(--accent);background:var(--input-bg);color:var(--fg);font-size:13px}
+#imeInput::placeholder{color:var(--muted);opacity:.85}
+#readout{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+#status{flex:0 0 auto;margin:0;min-height:1.3em;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[hidden]{display:none!important}
+@media(max-width:640px){
+  main{padding:6px 8px;gap:5px;justify-content:flex-start}
+  body.is-embed main{padding:5px 7px;gap:5px}
+  .stage{flex:1 1 0;min-height:170px}
+  .stage canvas{border-radius:10px}
+  fieldset{gap:5px;align-items:center}
+  #timeline,#actions{gap:5px}
+  button{min-height:30px;padding:4px 9px;font-size:12px}
+  #imeInput{height:32px;flex:1 1 100%;max-width:100%;min-width:0;order:-1;font-size:12.5px}
+  #actions button[data-act]{padding:4px 8px;font-size:11.5px}
+  #status{display:none}
+}
+
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23F4F3EE' stroke='%23245E7A' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23C44936'/%3E%3C/svg%3E">
+<style>
+/* 夏夏的AI灵感 · 一屏自适应嵌入层（仅在 ?embed=1 时激活） */
+html.xiaxia-embed,
+html.xiaxia-embed body {
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow-x: hidden !important;
+}
+html.xiaxia-embed:not(.xiaxia-tall),
+html.xiaxia-embed:not(.xiaxia-tall) body {
+  overflow-y: hidden !important;
+}
+html.xiaxia-embed main {
+  width: min(100%, 1080px) !important;
+  max-width: 100% !important;
+  min-height: 100dvh !important;
+  margin: 0 auto !important;
+  padding: 8px 12px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  gap: 7px !important;
+  box-sizing: border-box !important;
+}
+html.xiaxia-embed:not(.xiaxia-tall) main {
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+}
+html.xiaxia-embed.xiaxia-tall main {
+  height: auto !important;
+  max-height: none !important;
+  justify-content: flex-start !important;
+  padding-bottom: 40px !important;
+}
+html.xiaxia-embed main > header,
+html.xiaxia-embed main > h1 {
+  display: none !important;
+}
+/* 彻底去除组件外层的紫/蓝/灰/黑嵌套画框、圆角阴影与自动聚焦轮廓，并锁定全站三色统一展示底色 */
+html.xiaxia-embed[data-xx-bg],
+html.xiaxia-embed[data-xx-bg] body,
+html.xiaxia-embed[data-xx-bg] body.ice,
+html.xiaxia-embed[data-xx-bg] body.ice figure,
+html.xiaxia-embed[data-xx-bg] main > figure,
+html.xiaxia-embed[data-xx-bg] main > #stage,
+html.xiaxia-embed[data-xx-bg] main > .stage,
+html.xiaxia-embed[data-xx-bg] #stageCanvas,
+html.xiaxia-embed[data-xx-bg] .motion-scene,
+html.xiaxia-embed[data-xx-bg] .scene-toggle,
+html.xiaxia-embed[data-xx-bg] .scene-chart {
+  background: var(--xx-bg) !important;
+  background-color: var(--xx-bg) !important;
+  background-image: none !important;
+}
+html.xiaxia-embed[data-xx-bg] main > figure > svg {
+  background: transparent !important;
+}
+/* 16-geo-pager 宽幅深紫胶囊条：外底统一暖纸白，主体呈现利落圆角胶囊 */
+html.xiaxia-embed[data-xx-pill-stage="1"] #stage > canvas {
+  border-radius: 14px !important;
+}
+html.xiaxia-embed main > figure,
+html.xiaxia-embed main > #stage,
+html.xiaxia-embed main > .stage,
+html.xiaxia-embed main > canvas#picture,
+html.xiaxia-embed main > .demo,
+html.xiaxia-embed .stage canvas,
+html.xiaxia-embed #stage canvas,
+html.xiaxia-embed .stage-card,
+html.xiaxia-embed .rm-shell {
+  border: none !important;
+  outline: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html.xiaxia-embed .rm-shell {
+  background: transparent !important;
+}
+html.xiaxia-embed #stage:has(> #stageCanvas) {
+  background: transparent !important;
+}
+html.xiaxia-embed canvas:focus,
+html.xiaxia-embed svg:focus,
+html.xiaxia-embed .stage:focus,
+html.xiaxia-embed #stage:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+/* 剧场与卡片仅展示纯可操作 UI，隐藏切回视频原动作的冗余按钮与多余离线说明段落 */
+html.xiaxia-embed #mode,
+html.xiaxia-embed #timeline,
+html.xiaxia-embed #demo {
+  display: none !important;
+}
+html.xiaxia-embed main > footer > p:nth-of-type(n+2) {
+  display: none !important;
+}
+html.xiaxia-embed main > #stage,
+html.xiaxia-embed main > .stage,
+html.xiaxia-embed main > figure {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  margin: 0 auto !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+}
+html.xiaxia-embed main > figure {
+  width: 100% !important;
+  padding: 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html.xiaxia-embed main > figure > svg {
+  max-width: 100% !important;
+  max-height: 100% !important;
+  width: auto !important;
+  height: auto !important;
+}
+html.xiaxia-embed main > canvas#picture {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 auto !important;
+  object-fit: contain !important;
+}
+html.xiaxia-embed main > #stage > canvas,
+html.xiaxia-embed main > .stage > canvas {
+  max-width: 100% !important;
+  max-height: 100% !important;
+}
+html.xiaxia-embed main > footer,
+html.xiaxia-embed main > fieldset,
+html.xiaxia-embed main > #chapters,
+html.xiaxia-embed main > #status,
+html.xiaxia-embed main > #help,
+html.xiaxia-embed main > #feedback,
+html.xiaxia-embed main > p {
+  flex: 0 0 auto !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+html.xiaxia-embed main > #status,
+html.xiaxia-embed main > #help,
+html.xiaxia-embed main > #feedback,
+html.xiaxia-embed main > p {
+  font-size: 12.5px !important;
+  line-height: 1.4 !important;
+}
+html.xiaxia-embed main > footer,
+html.xiaxia-embed main > fieldset {
+  gap: 6px !important;
+}
+html.xiaxia-embed main > .demo {
+  flex: 0 1 auto !important;
+  margin: 0 auto !important;
+  width: 100% !important;
+}
+/* 高优先级锁死等比舞台尺寸，绝不允许 flex 拉伸扭曲画布长宽比 */
+html.xiaxia-embed main > .xiaxia-fit-box,
+html.xiaxia-embed main > #stage.xiaxia-fit-box,
+html.xiaxia-embed main > .stage.xiaxia-fit-box,
+html.xiaxia-embed main > canvas#picture.xiaxia-fit-box,
+html.xiaxia-embed main > canvas.xiaxia-fit-box {
+  width: var(--xx-fit-w) !important;
+  height: var(--xx-fit-h) !important;
+  max-width: var(--xx-fit-w) !important;
+  max-height: var(--xx-fit-h) !important;
+  flex: 0 0 auto !important;
+  align-self: center !important;
+  margin: auto !important;
+}
+html.xiaxia-embed main {
+  justify-content: center !important;
+}
+/* 卡片悬停预览模式（?embed=1&card=1）：隐藏底部控制栏，把 100% 空间留给动效本身 */
+html.xiaxia-card,
+html.xiaxia-card body {
+  overflow: hidden !important;
+}
+html.xiaxia-card main {
+  padding: 0 !important;
+  gap: 0 !important;
+  justify-content: center !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+}
+html.xiaxia-card main > figure {
+  padding: 8px !important;
+}
+html.xiaxia-card main > .demo {
+  flex: 1 1 0 !important;
+  height: 100% !important;
+  min-height: 100% !important;
+}
+html.xiaxia-card main > .demo > #effect,
+html.xiaxia-card main > .demo .motion-scene {
+  min-height: 100% !important;
+  height: 100% !important;
+}
+html.xiaxia-card main > footer,
+html.xiaxia-card main > fieldset,
+html.xiaxia-card main > #chapters,
+html.xiaxia-card main > #status,
+html.xiaxia-card main > #help,
+html.xiaxia-card main > #feedback,
+html.xiaxia-card main > p,
+html.xiaxia-card main > nav,
+html.xiaxia-card main > .controls,
+html.xiaxia-card main > .toolbar,
+html.xiaxia-card main > .note,
+html.xiaxia-card main > form {
+  display: none !important;
+}
+/* 四种微型菜单的展开区域与待机状态。 */
+html.xiaxia-embed #effect:is([data-scene^="rm01-"],[data-scene="radial-menu"]) {
+  background:radial-gradient(circle,#d4c8ad99 .85px,transparent 1.3px) center / 17px 17px!important;
+  border-radius:18px;isolation:isolate;
+}
+html.xiaxia-embed :is(.rm-fa-plus,.xfb-plus){
+ background:radial-gradient(ellipse at 35% 15%,#f18555 0%,#cb5235 53%,#973121 100%)!important;
+ color:#fffaf0!important;
+ box-shadow:inset 0 2px 1px #fff6,inset 0 -2px 3px #60190745,0 5px 8px #92432d35,0 0 0 5px #fff7!important;
+ transition:box-shadow .2s ease;
+}
+html.xiaxia-embed :is(.rm-fa-plus,.xfb-plus):hover{
+ box-shadow:inset 0 2px 1px #fff8,0 10px 15px #9d351c40,0 0 0 8px #d271442a!important;
+}
+html.xiaxia-embed .rm-sc :is(.rm-sc-layer-card,.rm-sc-deck-card,.rm-sc-expand-card,.rm-sc-direction-card){box-shadow:0 11px 18px -10px #523f2852,0 1px 3px #36230929}
+html.xiaxia-embed #effect[data-scene^="rm17-"] .rm-sc-mark{box-shadow:0 5px 10px #5b2c1929}
+/* 试玩时去掉旧教程、保留操作行；提示词和许可由详情页与离线包承载。 */
+html.xiaxia-embed main:has(> .demo) > :is(p,footer){display:none!important}
+html.xiaxia-embed main:has(> .demo) > .demo{flex:1 1 auto!important;width:100%!important;min-height:0!important;height:100%!important}
+html.xiaxia-embed .demo #effect,html.xiaxia-embed .demo .motion-scene{height:100%!important;min-height:0!important}
+html.xiaxia-embed :is(canvas,button,a,input,[tabindex]):focus-visible{outline:3px solid #229eee!important;outline-offset:2px!important}
+html.xiaxia-embed[data-xx-instrument] .stage canvas{border-radius:15px!important}
+html.xiaxia-embed[data-xx-instrument] #panel{margin:0 auto!important;max-width:100%!important;min-width:0!important;flex-wrap:wrap!important;padding:6px!important;border-radius:12px!important}
+html.xiaxia-embed[data-xx-instrument] #actions:not([hidden]){display:flex;gap:4px!important;flex-wrap:wrap}
+html.xiaxia-embed #panel button:not([hidden]){min-height:30px}
+@media(max-width:480px){
+ html.xiaxia-embed[data-xx-instrument] #panel button{font-size:11px!important;padding:4px 7px!important}
+ html.xiaxia-embed[data-xx-instrument] #status{font-size:11px!important}
+ html.xiaxia-embed:not(.xiaxia-card) main > fieldset{min-width:0!important}
+}
+@media (max-width: 640px) {
+  html.xiaxia-embed:not(.xiaxia-card) main {
+    padding: 6px 8px !important;
+    gap: 5px !important;
+  }
+}
+
+</style>
+<style>
+
+    html.xiaxia-embed:not(.xiaxia-card) main{gap:clamp(6px,1.5vh,16px)!important;justify-content:center!important}
+    html.xiaxia-embed:not(.xiaxia-card) main>.stage.xiaxia-fit-box{margin:0 auto!important;border-radius:18px!important;background:transparent!important}
+    html.xiaxia-embed:not(.xiaxia-card) main>.stage canvas{border-radius:16px!important;touch-action:none;-webkit-touch-callout:none}
+    html.xiaxia-embed:not(.xiaxia-card) main>#panel{justify-content:center!important;width:fit-content!important;max-width:100%!important;margin:0 auto!important;padding:6px!important;gap:6px!important;border-radius:19px!important;background:#ffffffe8!important;box-shadow:0 8px 21px -14px #0b142f50;border:1px solid #2328301f!important}
+    html.xiaxia-embed:not(.xiaxia-card) main>#panel #actions:not([hidden]){justify-content:center!important;gap:6px!important}
+    html.xiaxia-embed:not(.xiaxia-card) main>#panel button{min-height:40px!important;padding:5px 12px!important;border-radius:13px!important;background:#e9ebef!important;color:#212635!important;border:0!important;font:600 13px system-ui!important;white-space:nowrap;touch-action:manipulation}
+    html.xiaxia-embed:not(.xiaxia-card) main>#panel [data-act]:first-of-type,html.xiaxia-embed:not(.xiaxia-card) main>#panel #sound[aria-pressed=true]{color:white!important;background:#232939!important}
+    html.xiaxia-embed[data-xx-bg=dark]:not(.xiaxia-card) body main>#panel{background:#202328ef!important;border-color:#ffffff22!important}
+    html.xiaxia-embed[data-xx-bg=dark]:not(.xiaxia-card) body main>#panel button{color:#f9f9fc!important;background:#393e48!important}
+    html.xiaxia-embed[data-xx-bg=dark]:not(.xiaxia-card) body main>#panel :is([data-act]:first-of-type,#sound[aria-pressed=true]){color:#1a1e27!important;background:#ffdfae!important}
+    html.xiaxia-embed:not(.xiaxia-card) main>#panel #imeInput{min-height:40px!important;border-radius:12px!important;font-size:16px!important}
+    html.xiaxia-embed:not(.xiaxia-card) main>#status{width:min(100%,660px)!important;min-height:2.8em!important;text-align:center!important;color:#464b55!important;font-size:13px!important;text-wrap:balance}
+    html.xiaxia-embed[data-xx-bg=dark]:not(.xiaxia-card) body main>#status{color:#d8dbe3!important}
+    html.xiaxia-embed:not(.xiaxia-card) main>#panel #actions:not([hidden]){flex:0 1 auto!important}
+    html.xiaxia-embed:not(.xiaxia-card) main>#panel #imeInput{max-width:310px!important;flex-basis:246px!important}
+    html.xiaxia-embed:not(.xiaxia-card) main>#panel:has(#imeInput){width:min(750px,100%)!important}
+    html.xiaxia-embed:not(.xiaxia-card) main>#panel #actions:has(#imeInput):not([hidden]){flex:1 1 420px!important}
+    html.xiaxia-embed:not(.xiaxia-card) main>#panel:has(#imeInput) #imeInput{font-size:14px!important}
+    @media(max-width:520px){html.xiaxia-embed:not(.xiaxia-card) main>#panel button{padding:4px 8px!important;min-height:43px!important;font-size:12px!important}html.xiaxia-embed:not(.xiaxia-card) main>#panel #imeInput{flex:1 0 100%!important;max-width:100%!important}}
+    @media(max-height:440px){html.xiaxia-embed:not(.xiaxia-card) main>#status{display:none!important}html.xiaxia-embed:not(.xiaxia-card) main>#panel button{min-height:31px!important;font-size:12px!important}}
+    @media(prefers-reduced-motion:no-preference){
+      #panel button{transition:transform .16s ease,filter .16s ease}
+      #panel button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+      #panel button:active{transform:translateY(1px) scale(.97)}
+    }
+    
+</style>
+<style>
+    html[data-xx-bg=dark].xiaxia-embed:not(.xiaxia-card) body main>#panel #imeInput{background:#101720!important;color:#edf5ff!important;border:1px solid #576577!important}
+    html[data-xx-bg=dark] #imeInput::placeholder{color:#acbace!important;opacity:1}
+    html[data-xx-bg=dark].xiaxia-embed:not(.xiaxia-card) body main>#status{color:#e4ebf3!important;opacity:1!important}
+   </style><style id="kb-actions">
+ @media(max-width:720px){
+ html.xiaxia-embed:not(.xiaxia-card) body main>fieldset#panel:has(#imeInput):has(#actions:not([hidden])){display:grid!important;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) minmax(0,.91fr)!important;width:100%!important;gap:5px!important}
+ html.xiaxia-embed:not(.xiaxia-card) body main>fieldset#panel #actions:has(#imeInput):not([hidden]){display:contents!important}
+ html.xiaxia-embed:not(.xiaxia-card) body main>fieldset#panel #actions #imeInput{grid-column:1/3;grid-row:1;max-width:none!important;width:100%!important;min-width:0!important;min-height:40px!important}
+ html.xiaxia-embed:not(.xiaxia-card) body main>fieldset#panel:has(#imeInput) #sound{grid-column:3;grid-row:1}
+ html.xiaxia-embed:not(.xiaxia-card) body main>fieldset#panel:has(#imeInput) button{padding:4px 1px!important;letter-spacing:-.01em;min-width:0!important;min-height:42px!important;white-space:normal!important;font-size:clamp(11px,3.35vw,14px)!important}
+ }
+ </style></head>
+<body>
+  <main>
+    <header>
+      <h1>激光输入框</h1>
+      <span class="sub">激光输入框</span>
+    </header>
+    <div class="stage">
+      <canvas id="stage" width="1440" height="1080" tabindex="0" role="img" aria-label="激光输入框可交互键盘画布"></canvas>
+    </div>
+    <fieldset id="panel" disabled aria-label="预览与操作">
+      <button id="mode" type="button" aria-pressed="false">自己操作</button>
+      <div id="timeline">
+        <button id="play" type="button">播放</button>
+        <button id="restart" type="button">从头播放</button>
+        <input type="range" id="time" aria-label="演示时间" />
+        <output id="readout"></output>
+      </div>
+      <div id="actions" hidden><button type="button" data-act="boom">发射 BOOM</button><button type="button" data-act="sweep">扫描锁字</button><button type="button" data-act="clear">清空屏幕</button></div>
+      <button id="sound" type="button" aria-pressed="false">开启声音</button>
+    </fieldset>
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
+  <script data-name="settings.js">
+// 播放倍率为 1 时与定稿时长一致。
+window.EFFECT_SETTINGS={
+  "speed": 1,
+  "hint": "点击翡翠霓虹键帽或敲击 A–Z 任意字母（4 格点阵终端），按下即发射三层弧线激光与火花点亮对应 6×7 像素字；按退格触发琥珀光逆向回吸消除末位，按回车触发全屏扫光锁定。"
+};
+
+</script>
+  <script data-name="sound.js">
+// 夏夏的AI灵感 · 五款创意键盘纯浏览器 Web Audio 离线拟音合成器（零外部音源依赖）。
+(() => {
+  const midiHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+  function createAudio() {
+    let ctx = null;
+    let enabled = false;
+    let noiseBuf = null;
+
+    function ensure() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) throw new Error("Web Audio 不可用");
+      if (!ctx) {
+        ctx = new AC();
+        noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.25), ctx.sampleRate);
+        const ch = noiseBuf.getChannelData(0);
+        for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+      }
+      if (ctx.state === "suspended") ctx.resume();
+      return ctx;
+    }
+
+    async function toggle() {
+      if (!enabled) {
+        ensure();
+        enabled = true;
+      } else {
+        enabled = false;
+      }
+      return enabled;
+    }
+
+    function playTypewriter(key) {
+      if (!enabled) return;
+      const ac = ensure(), t = ac.currentTime;
+      if (key === "Enter") {
+        // 复古打字机机械车铃
+        [2480, 4960, 6190].forEach((f, idx) => {
+          const o = ac.createOscillator(), g = ac.createGain();
+          o.type = "sine";
+          o.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(idx === 0 ? 0.14 : 0.05, t);
+          g.gain.exponentialRampToValueAtTime(0.0005, t + (idx === 0 ? 0.55 : 0.25));
+          o.connect(g).connect(ac.destination);
+          o.start(t);
+          o.stop(t + 0.6);
+        });
+        return;
+      }
+      const src = ac.createBufferSource();
+      src.buffer = noiseBuf;
+      const bp = ac.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(key === "Space" ? 1500 : 2800 + Math.random() * 500, t);
+      bp.Q.value = 1.6;
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.22, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+      src.connect(bp).connect(g).connect(ac.destination);
+      src.start(t);
+      src.stop(t + 0.055);
+    }
+
+    function playCat(kind) {
+      if (!enabled) return;
+      const ac = ensure(), t = ac.currentTime;
+      const o = ac.createOscillator(), g = ac.createGain();
+      if (kind === "happy") {
+        o.type = "triangle";
+        o.frequency.setValueAtTime(520, t);
+        o.frequency.exponentialRampToValueAtTime(840, t + 0.12);
+        o.frequency.exponentialRampToValueAtTime(620, t + 0.28);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(0.14, t + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+        o.connect(g).connect(ac.destination);
+        o.start(t);
+        o.stop(t + 0.35);
+      } else if (kind === "wrong") {
+        o.type = "sine";
+        o.frequency.setValueAtTime(340, t);
+        o.frequency.exponentialRampToValueAtTime(220, t + 0.14);
+        g.gain.setValueAtTime(0.12, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+        o.connect(g).connect(ac.destination);
+        o.start(t);
+        o.stop(t + 0.18);
+      } else {
+        o.type = "sine";
+        o.frequency.setValueAtTime(240 + Math.random() * 60, t);
+        o.frequency.exponentialRampToValueAtTime(110, t + 0.055);
+        g.gain.setValueAtTime(0.16, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.065);
+        o.connect(g).connect(ac.destination);
+        o.start(t);
+        o.stop(t + 0.075);
+      }
+    }
+
+    function playGarden(kind, seed = 0) {
+      if (!enabled) return;
+      const ac = ensure(), t = ac.currentTime;
+      const scale = [63, 65, 67, 70, 72, 75, 77, 79];
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = "sine";
+      if (kind === "wilt") {
+        o.frequency.setValueAtTime(520, t);
+        o.frequency.exponentialRampToValueAtTime(240, t + 0.18);
+        g.gain.setValueAtTime(0.11, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+      } else if (kind === "sparkle") {
+        [75, 79, 82, 87].forEach((m, i) => {
+          const os = ac.createOscillator(), gn = ac.createGain();
+          os.type = "triangle";
+          os.frequency.setValueAtTime(midiHz(m), t + i * 0.055);
+          gn.gain.setValueAtTime(0.08, t + i * 0.055);
+          gn.gain.exponentialRampToValueAtTime(0.001, t + i * 0.055 + 0.35);
+          os.connect(gn).connect(ac.destination);
+          os.start(t + i * 0.055);
+          os.stop(t + i * 0.055 + 0.38);
+        });
+        return;
+      } else {
+        const f = midiHz(scale[Math.abs(seed) % scale.length]);
+        o.frequency.setValueAtTime(f * 0.92, t);
+        o.frequency.exponentialRampToValueAtTime(f, t + 0.04);
+        g.gain.setValueAtTime(0.14, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+      }
+      o.connect(g).connect(ac.destination);
+      o.start(t);
+      o.stop(t + 0.32);
+    }
+
+    function playPiano(midi, delay = 0) {
+      if (!enabled) return;
+      const ac = ensure(), t = ac.currentTime + delay;
+      const f = midiHz(midi);
+      [1, 2, 3].forEach((mult, idx) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = idx === 0 ? "triangle" : "sine";
+        o.frequency.setValueAtTime(f * mult, t);
+        const amp = idx === 0 ? 0.18 : idx === 1 ? 0.06 : 0.02;
+        g.gain.setValueAtTime(0.0005, t);
+        g.gain.linearRampToValueAtTime(amp, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0005, t + (idx === 0 ? 0.65 : 0.32));
+        o.connect(g).connect(ac.destination);
+        o.start(t);
+        o.stop(t + 0.7);
+      });
+    }
+
+    function playLaser(kind) {
+      if (!enabled) return;
+      const ac = ensure(), t = ac.currentTime;
+      const o = ac.createOscillator(), g = ac.createGain();
+      if (kind === "suck") {
+        o.type = "sawtooth";
+        o.frequency.setValueAtTime(220, t);
+        o.frequency.exponentialRampToValueAtTime(860, t + 0.16);
+        g.gain.setValueAtTime(0.1, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      } else if (kind === "lock") {
+        o.type = "sine";
+        o.frequency.setValueAtTime(140, t);
+        o.frequency.exponentialRampToValueAtTime(48, t + 0.32);
+        g.gain.setValueAtTime(0.24, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+      } else {
+        o.type = "sawtooth";
+        o.frequency.setValueAtTime(1180, t);
+        o.frequency.exponentialRampToValueAtTime(260, t + 0.12);
+        const lp = ac.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.setValueAtTime(2800, t);
+        g.gain.setValueAtTime(0.11, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+        o.connect(lp).connect(g).connect(ac.destination);
+        o.start(t);
+        o.stop(t + 0.16);
+        return;
+      }
+      o.connect(g).connect(ac.destination);
+      o.start(t);
+      o.stop(t + 0.38);
+    }
+
+    return {
+      toggle,
+      isEnabled: () => enabled,
+      playTypewriter,
+      playCat,
+      playGarden,
+      playPiano,
+      playLaser,
+      dispose: () => { if (ctx) { ctx.close().catch(() => {}); ctx = null; } },
+    };
+  }
+
+  window.KeyboardAudio = { create: createAudio };
+})();
+
+</script>
+  <script data-name="effect.js">
+// 夏夏的AI灵感 · 激光输入框。原创代码采用 MIT；第三方署名及许可随完整源码包提供。
+(() => {
+  const W = 1200;
+const H = 900;
+const S = 1.2;
+const TAU = Math.PI * 2;
+
+const clamp = (v, lo = 0, hi = 1) => (v < lo ? lo : v > hi ? hi : v);
+const mix = (a, b, t) => a + (b - a) * t;
+const range = (v, a, b) => clamp((v - a) / (b - a || 1e-6));
+const smooth = (t) => {
+  const x = clamp(t);
+  return x * x * (3 - 2 * x);
+};
+const smoother = (t) => {
+  const x = clamp(t);
+  return x * x * x * (x * (x * 6 - 15) + 10);
+};
+const easeOutCubic = (t) => 1 - (1 - clamp(t)) ** 3;
+const easeOutBack = (t, s = 1.35) => {
+  const x = clamp(t) - 1;
+  return 1 + (s + 1) * x * x * x + s * x * x;
+};
+const hash = (n) => {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+  return x - Math.floor(x);
+};
+
+function parseHex(hex) {
+  const h = hex.replace("#", "");
+  return [
+    parseInt(h.slice(0, 2), 16),
+    parseInt(h.slice(2, 4), 16),
+    parseInt(h.slice(4, 6), 16),
+  ];
+}
+function lerpColor(hexA, hexB, t, alpha = 1) {
+  const a = parseHex(hexA);
+  const b = parseHex(hexB);
+  const u = clamp(t);
+  const r = Math.round(mix(a[0], b[0], u));
+  const g = Math.round(mix(a[1], b[1], u));
+  const bl = Math.round(mix(a[2], b[2], u));
+  return alpha >= 0.999 ? `rgb(${r},${g},${bl})` : `rgba(${r},${g},${bl},${alpha.toFixed(4)})`;
+}
+function rgba(hex, a) {
+  const [r, g, b] = parseHex(hex);
+  return `rgba(${r},${g},${b},${clamp(a).toFixed(4)})`;
+}
+
+function resetCtx(g) {
+  g.setTransform(S, 0, 0, S, 0, 0);
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = "source-over";
+  g.shadowBlur = 0;
+  g.shadowOffsetX = 0;
+  g.shadowOffsetY = 0;
+  g.shadowColor = "transparent";
+  g.lineCap = "butt";
+  g.lineJoin = "miter";
+  g.lineWidth = 1;
+}
+
+// ---------------- 共享 32 键 QWERTY 布局 ----------------
+const ROWS = [
+  ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+  ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
+  ["Shift", "Z", "X", "C", "V", "B", "N", "M", "Backspace"],
+  ["Mode", "Emoji", "Space", "Enter"],
+];
+const ALL_KEYS = ROWS.flat();
+const KEY_UNITS = {
+  Shift: 1.42,
+  Backspace: 1.42,
+  Mode: 1.32,
+  Emoji: 1.05,
+  Space: 5.36,
+  Enter: 2.27,
+};
+
+function buildKeyLayout(x, y, w, h, gap = 11, rowGap = 10) {
+  const map = {};
+  const pitch = (w + gap) / 10;
+  const rowH = (h - 3 * rowGap) / 4;
+  ROWS.forEach((row, r) => {
+    const units = row.map((k) => KEY_UNITS[k] ?? 1);
+    const totalW = units.reduce((a, b) => a + b, 0) * pitch - gap;
+    let cx = x + (w - totalW) / 2;
+    row.forEach((id, j) => {
+      const kw = units[j] * pitch - gap;
+      map[id] = {
+        id,
+        row: r,
+        col: j,
+        x: cx + kw / 2,
+        y: y + (rowH + rowGap) * r + rowH / 2,
+        w: kw,
+        h: rowH,
+      };
+      cx += units[j] * pitch;
+    });
+  });
+  return map;
+}
+
+const MAIN_KEYS = buildKeyLayout(182, 574, 836, 224, 11, 10);
+const INTRO_KEYS = buildKeyLayout(192, 488, 816, 286, 12, 13);
+
+const DOT_GLYPHS = {
+  A: ["011110", "100001", "100001", "111111", "100001", "100001", "100001"],
+  B: ["111110", "100001", "100001", "111110", "100001", "100001", "111110"],
+  C: ["011110", "100001", "100000", "100000", "100000", "100001", "011110"],
+  D: ["111100", "100010", "100001", "100001", "100001", "100010", "111100"],
+  E: ["111111", "100000", "100000", "111110", "100000", "100000", "111111"],
+  F: ["111111", "100000", "100000", "111110", "100000", "100000", "100000"],
+  G: ["011110", "100001", "100000", "100111", "100001", "100001", "011110"],
+  H: ["100001", "100001", "100001", "111111", "100001", "100001", "100001"],
+  I: ["011110", "001100", "001100", "001100", "001100", "001100", "011110"],
+  J: ["001111", "000100", "000100", "000100", "100100", "100100", "011000"],
+  K: ["100001", "100010", "100100", "111000", "100100", "100010", "100001"],
+  L: ["100000", "100000", "100000", "100000", "100000", "100000", "111111"],
+  M: ["100001", "110011", "101101", "100001", "100001", "100001", "100001"],
+  N: ["100001", "110001", "101001", "100101", "100011", "100001", "100001"],
+  O: ["011110", "100001", "100001", "100001", "100001", "100001", "011110"],
+  P: ["111110", "100001", "100001", "111110", "100000", "100000", "100000"],
+  Q: ["011110", "100001", "100001", "100001", "101001", "100110", "011101"],
+  R: ["111110", "100001", "100001", "111110", "100100", "100010", "100001"],
+  S: ["011111", "100000", "100000", "011110", "000001", "000001", "111110"],
+  T: ["111111", "001100", "001100", "001100", "001100", "001100", "001100"],
+  U: ["100001", "100001", "100001", "100001", "100001", "100001", "011110"],
+  V: ["100001", "100001", "100001", "100001", "010010", "010010", "001100"],
+  W: ["100001", "100001", "100001", "100001", "101101", "110011", "100001"],
+  X: ["100001", "100001", "010010", "001100", "010010", "100001", "100001"],
+  Y: ["100001", "100001", "010010", "001100", "001100", "001100", "001100"],
+  Z: ["111111", "000001", "000010", "001100", "010000", "100000", "111111"]
+};
+
+// ---------------- 离线确定性纹理 ----------------
+function createPaperTexture() {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 256;
+  const g = c.getContext("2d");
+  const img = g.createImageData(256, 256);
+  const d = img.data;
+  for (let i = 0; i < 256 * 256; i++) {
+    const n = (hash(i * 1.13 + 7.9) - 0.5) * 26;
+    const v = clamp(128 + n, 0, 255);
+    d[i * 4] = v;
+    d[i * 4 + 1] = v - 2;
+    d[i * 4 + 2] = v - 6;
+    d[i * 4 + 3] = 17;
+  }
+  g.putImageData(img, 0, 0);
+  g.strokeStyle = "rgba(120, 108, 90, 0.045)";
+  g.lineWidth = 0.7;
+  for (let i = 0; i < 42; i++) {
+    const x = hash(i * 13.7) * 256;
+    const y = hash(i * 29.3) * 256;
+    const len = 8 + hash(i * 41.1) * 18;
+    const ang = hash(i * 53.9) * TAU;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+    g.stroke();
+  }
+  return c;
+}
+
+function createStarfieldTexture() {
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const g = c.getContext("2d");
+  g.clearRect(0, 0, W, H);
+  for (let i = 0; i < 165; i++) {
+    const x = hash(i * 17.3 + 1.1) * W;
+    const y = hash(i * 31.7 + 2.3) * H;
+    const r = 0.5 + Math.pow(hash(i * 47.9), 2.8) * 1.9;
+    const a = 0.14 + hash(i * 71.3) * 0.55;
+    const tint = i % 5 === 0 ? "#93c5fd" : i % 7 === 0 ? "#f5d0fe" : i % 9 === 0 ? "#fde68a" : "#ffffff";
+    g.fillStyle = rgba(tint, a);
+    g.beginPath();
+    g.arc(x, y, r, 0, TAU);
+    g.fill();
+  }
+  return c;
+}
+
+// ---------------- 公共图形工具 ----------------
+function drawKeyIcon(g, id, x, y, scale, color, lineWidth = 1.9) {
+  g.save();
+  g.translate(x, y);
+  g.scale(scale, scale);
+  g.strokeStyle = color;
+  g.fillStyle = color;
+  g.lineWidth = lineWidth;
+  g.lineCap = "round";
+  g.lineJoin = "round";
+  if (id === "Shift") {
+    g.beginPath();
+    g.moveTo(0, -10);
+    g.lineTo(11, 1);
+    g.lineTo(5.5, 1);
+    g.lineTo(5.5, 9);
+    g.lineTo(-5.5, 9);
+    g.lineTo(-5.5, 1);
+    g.lineTo(-11, 1);
+    g.closePath();
+    g.stroke();
+  } else if (id === "Backspace") {
+    g.beginPath();
+    g.moveTo(-14, 0);
+    g.lineTo(-6, -8.5);
+    g.lineTo(10.5, -8.5);
+    g.quadraticCurveTo(13.5, -8.5, 13.5, -5.5);
+    g.lineTo(13.5, 5.5);
+    g.quadraticCurveTo(13.5, 8.5, 10.5, 8.5);
+    g.lineTo(-6, 8.5);
+    g.closePath();
+    g.stroke();
+    g.beginPath();
+    g.moveTo(-2, -3.5);
+    g.lineTo(5, 3.5);
+    g.moveTo(5, -3.5);
+    g.lineTo(-2, 3.5);
+    g.stroke();
+  } else if (id === "Emoji") {
+    g.beginPath();
+    g.arc(0, 0, 9.5, 0, TAU);
+    g.stroke();
+    g.beginPath();
+    g.arc(-3.4, -2.4, 1.15, 0, TAU);
+    g.arc(3.4, -2.4, 1.15, 0, TAU);
+    g.fill();
+    g.beginPath();
+    g.arc(0, 0.5, 4.8, 0.22 * Math.PI, 0.78 * Math.PI);
+    g.stroke();
+  } else if (id === "Space") {
+    g.beginPath();
+    g.moveTo(-16, -1.5);
+    g.lineTo(-16, 3.5);
+    g.lineTo(16, 3.5);
+    g.lineTo(16, -1.5);
+    g.stroke();
+  } else if (id === "Enter") {
+    g.beginPath();
+    g.moveTo(10, -7);
+    g.lineTo(10, 0);
+    g.quadraticCurveTo(10, 3.5, 6.5, 3.5);
+    g.lineTo(-10, 3.5);
+    g.moveTo(-5.5, -1.5);
+    g.lineTo(-10.5, 3.5);
+    g.lineTo(-5.5, 8.5);
+    g.stroke();
+  }
+  g.restore();
+}
+
+function drawStageHeader(g, indexText, title, subtitle, darkTheme, accentHex, alphaVal, yShift = 0) {
+  if (alphaVal <= 0.002) return;
+  g.save();
+  g.globalAlpha *= clamp(alphaVal);
+  g.translate(0, yShift);
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.font = '500 13px "GeistMono", "Outfit", sans-serif';
+  g.fillStyle = rgba(accentHex, 0.85);
+  g.fillText(`${indexText}  ·  ${subtitle}`, W / 2, 54);
+
+  g.font = darkTheme
+    ? '600 36px "Hiragino Sans GB", "PingFang SC", sans-serif'
+    : '500 36px "Hiragino Sans GB", "PingFang SC", "STSong", serif';
+  if (darkTheme) {
+    g.shadowColor = rgba(accentHex, 0.34);
+    g.shadowBlur = 18;
+    g.fillStyle = "#f4f7fb";
+  } else {
+    g.shadowColor = "rgba(0,0,0,0.06)";
+    g.shadowBlur = 6;
+    g.fillStyle = indexText === "01" ? "#543946" : "#253b2c";
+  }
+  g.fillText(title, W / 2, 98);
+  g.restore();
+}
+
+function drawGlowBlob(g, x, y, r, hex, alphaVal) {
+  if (alphaVal <= 0.002 || r <= 1) return;
+  const grad = g.createRadialGradient(x, y, 0, x, y, r);
+  grad.addColorStop(0, rgba(hex, alphaVal));
+  grad.addColorStop(0.45, rgba(hex, alphaVal * 0.42));
+  grad.addColorStop(1, rgba(hex, 0));
+  g.fillStyle = grad;
+  g.beginPath();
+  g.arc(x, y, r, 0, TAU);
+  g.fill();
+}
+
+function drawHeart(g, x, y, size, color, alphaVal = 1) {
+  g.save();
+  g.globalAlpha *= clamp(alphaVal);
+  g.translate(x, y);
+  g.scale(size, size);
+  g.fillStyle = color;
+  g.beginPath();
+  g.moveTo(0, 0.35);
+  g.bezierCurveTo(-0.08, -0.22, -0.92, -0.34, -0.92, 0.22);
+  g.bezierCurveTo(-0.92, 0.68, -0.25, 0.96, 0, 1.2);
+  g.bezierCurveTo(0.25, 0.96, 0.92, 0.68, 0.92, 0.22);
+  g.bezierCurveTo(0.92, -0.34, 0.08, -0.22, 0, 0.35);
+  g.closePath();
+  g.fill();
+  g.restore();
+}
+
+function drawSparkle(g, x, y, r, color, alphaVal = 1) {
+  g.save();
+  g.globalAlpha *= clamp(alphaVal);
+  g.translate(x, y);
+  g.fillStyle = color;
+  g.beginPath();
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2;
+    g.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    g.lineTo(Math.cos(a + Math.PI / 4) * r * 0.28, Math.sin(a + Math.PI / 4) * r * 0.28);
+  }
+  g.closePath();
+  g.fill();
+  g.restore();
+}
+
+// =========================================================================
+
+  const DEMO_TIMELINE = {
+  "laser": {
+    "index": "04",
+    "title": "激光输入框",
+    "subtitle": "LASER MATRIX",
+    "events": [
+      {
+        "key": "B",
+        "press": 1065,
+        "launch": 1068,
+        "hit": 1080,
+        "sample": 0,
+        "tone": 311.127,
+        "accent": false,
+        "finish": false
+      },
+      {
+        "key": "O",
+        "press": 1095,
+        "launch": 1097,
+        "hit": 1110,
+        "sample": 1,
+        "tone": 391.995,
+        "accent": false,
+        "finish": false
+      },
+      {
+        "key": "O",
+        "press": 1118,
+        "launch": 1120,
+        "hit": 1132,
+        "sample": 2,
+        "tone": 466.164,
+        "accent": false,
+        "finish": false
+      },
+      {
+        "key": "X",
+        "press": 1140,
+        "launch": 1142,
+        "hit": 1155,
+        "sample": 3,
+        "tone": 293.665,
+        "accent": true,
+        "finish": false
+      },
+      {
+        "key": "Backspace",
+        "press": 1170,
+        "launch": 1173,
+        "hit": 1192,
+        "sample": 4,
+        "tone": 261.626,
+        "accent": true,
+        "finish": false
+      },
+      {
+        "key": "M",
+        "press": 1200,
+        "launch": 1203,
+        "hit": 1215,
+        "sample": 5,
+        "tone": 466.164,
+        "accent": false,
+        "finish": true
+      }
+    ]
+  }
+};
+
+  function renderLaserStage(g, frame, tl, showHeader = true) {
+  const lz = tl.laser;
+  const bg = g.createRadialGradient(W * 0.5, H * 0.42, 70, W * 0.5, H * 0.5, W * 0.85);
+  bg.addColorStop(0, "#0E1015");
+  bg.addColorStop(0.55, "#0E1015");
+  bg.addColorStop(1, "#0E1015");
+  g.fillStyle = bg;
+  g.fillRect(0, 0, W, H);
+
+  let slots = [];
+  let shakeX = 0, shakeY = 0, finishAge = -1;
+  const keyGlow = {}, activeBeams = [];
+
+  for (const ev of lz.events) {
+    const pressAge = frame - ev.press;
+    const visualId = ev.keyId || (MAIN_KEYS[ev.key] ? ev.key : pickLaserVisualKey(ev.key));
+    if (pressAge >= 0 && pressAge < 22) keyGlow[visualId] = Math.max(keyGlow[visualId] ?? 0, 1 - smooth(pressAge / 22));
+    if (frame >= ev.launch && frame <= ev.hit) {
+      activeBeams.push({ ev, u: range(frame, ev.launch, ev.hit), slotIdx: ev.key === "Backspace" ? Math.max(0, slots.length - 1) : slots.length });
+    }
+    if (frame >= ev.hit) {
+      const ha = frame - ev.hit;
+      if (ha < 14) {
+        const amp = (ev.finish ? 4.2 : 1.7) * Math.exp(-ha / 4.2);
+        shakeX += Math.sin(ha * 2.6) * amp;
+        shakeY += Math.cos(ha * 3.1) * amp;
+      }
+      if (ev.key === "Backspace") slots.pop();
+      else {
+        slots.push({ ch: ev.key, accent: ev.accent, hitFrame: ev.hit });
+        if (ev.finish) finishAge = ha;
+      }
+    }
+  }
+
+  const boomBoost = finishAge >= 0 ? Math.exp(-finishAge / 24) : 0;
+  drawGlowBlob(g, W / 2, 340, 380 + boomBoost * 120, "#34d399", 0.14 + boomBoost * 0.24);
+
+  if (showHeader) {
+    drawStageHeader(g, lz.index, lz.title, lz.subtitle, true, "#6ee7b7", 1);
+  }
+
+  g.save();
+  g.translate(shakeX, shakeY);
+  const bx = 136, by = 148, bw = 928, bh = 688, br = 30;
+
+  g.save();
+  g.shadowColor = "rgba(0, 0, 0, 0.72)";
+  g.shadowBlur = 46;
+  g.shadowOffsetY = 22;
+  const chassisG = g.createLinearGradient(bx, by, bx, by + bh);
+  chassisG.addColorStop(0, "#24342f");
+  chassisG.addColorStop(0.18, "#192622");
+  chassisG.addColorStop(1, "#111b18");
+  g.fillStyle = chassisG;
+  g.beginPath();
+  g.roundRect(bx, by, bw, bh, br);
+  g.fill();
+  g.restore();
+
+  g.strokeStyle = boomBoost > 0.05 ? lerpColor("#4a6b5f", "#6ee7b7", boomBoost * 0.85) : "rgba(134, 219, 184, 0.24)";
+  g.lineWidth = 1.6;
+  g.beginPath();
+  g.roundRect(bx + 0.8, by + 0.8, bw - 1.6, bh - 1.6, br);
+  g.stroke();
+
+  for (let i = 0; i < 3; i++) {
+    const h = 7 + i * 4;
+    g.fillStyle = i === 2 && slots.some((s) => s.accent) ? "#f59e0b" : "#34d399";
+    g.beginPath();
+    g.roundRect(bx + 36 + i * 8, by + 35 - h, 4.5, h, 2);
+    g.fill();
+  }
+  g.font = '500 12.5px "GeistMono", monospace';
+  g.fillStyle = "rgba(182, 232, 208, 0.72)";
+  g.textAlign = "left";
+  g.textBaseline = "middle";
+  g.fillText("LASER // MATRIX TERMINAL", bx + 68, by + 29);
+
+  for (let i = 0; i < 8; i++) {
+    g.fillStyle = "rgba(7, 13, 11, 0.8)";
+    g.beginPath();
+    g.roundRect(bx + bw - 134 + i * 10, by + 22, 3.6, 14, 1.8);
+    g.fill();
+  }
+  const ledCol = slots.some((s) => s.accent) ? "#f59e0b" : "#34d399";
+  g.save();
+  g.fillStyle = ledCol;
+  g.shadowColor = ledCol;
+  g.shadowBlur = 12;
+  g.beginPath();
+  g.arc(bx + bw - 38, by + 29, 4.5, 0, TAU);
+  g.fill();
+  g.restore();
+
+  const sx = 182, sy = 202, sw = 836, sh = 292;
+  g.save();
+  const scrG = g.createLinearGradient(sx, sy, sx, sy + sh);
+  scrG.addColorStop(0, "#05100c");
+  scrG.addColorStop(0.5, "#071711");
+  scrG.addColorStop(1, "#091c15");
+  g.fillStyle = scrG;
+  g.beginPath();
+  g.roundRect(sx, sy, sw, sh, 20);
+  g.fill();
+
+  g.save();
+  g.beginPath();
+  g.roundRect(sx, sy, sw, sh, 20);
+  g.clip();
+  const sheen = g.createLinearGradient(sx, sy, sx + 480, sy + 260);
+  sheen.addColorStop(0, "rgba(167, 243, 208, 0.08)");
+  sheen.addColorStop(0.45, "rgba(167, 243, 208, 0.015)");
+  sheen.addColorStop(1, "rgba(167, 243, 208, 0)");
+  g.fillStyle = sheen;
+  g.fillRect(sx, sy, sw, sh);
+
+  const cols = 37, rows = 11, cellPitch = 19.5;
+  const gx0 = sx + (sw - (cols - 1) * cellPitch) / 2;
+  const gy0 = sy + (sh - (rows - 1) * cellPitch) / 2;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      g.fillStyle = "rgba(52, 211, 153, 0.085)";
+      g.beginPath();
+      g.roundRect(gx0 + c * cellPitch - 4.2, gy0 + r * cellPitch - 4.2, 8.4, 8.4, 2.2);
+      g.fill();
+    }
+  }
+
+  const slotCols = [4, 12, 20, 28];
+  const slotCenter = (idx) => ({ x: gx0 + (slotCols[idx] + 2.5) * cellPitch, y: gy0 + 5 * cellPitch });
+
+  slots.forEach((slot, idx) => {
+    const info = getLaserGlyph(slot.ch);
+    if (!info) return;
+    const { grid: glyph, hires } = info;
+    const cStart = slotCols[idx], rStart = hires ? 1.15 : 2, hitAge = frame - slot.hitFrame;
+    const flash = Math.exp(-hitAge / 12);
+    const mainCol = slot.accent ? "#f59e0b" : "#4ade80";
+    const glowCol = slot.accent ? "#fbbf24" : "#34d399";
+    const scanSweep = finishAge >= 0 ? range(finishAge, 0, 18) : -1;
+    const scanCol = scanSweep >= 0 ? mix(0, cols + 6, smoother(scanSweep)) : -99;
+
+    if (hitAge < 16) {
+      const u = hitAge / 16, sc = slotCenter(idx);
+      drawGlowBlob(g, sc.x, sc.y, 44 + u * 54, glowCol, (1 - u) * 0.42);
+    }
+
+    const stepC = hires ? 0.44 : 1;
+    const stepR = hires ? 0.56 : 1;
+    const halfOuter = hires ? 2.55 : 5.2;
+    const halfCore = hires ? 1.05 : 2.3;
+    const colStartAdj = hires ? cStart - 0.55 : cStart;
+
+    for (let gr = 0; gr < glyph.length; gr++) {
+      for (let gc = 0; gc < glyph[gr].length; gc++) {
+        if (glyph[gr][gc] !== "1" || hitAge < gc * (hires ? 0.36 : 0.7)) continue;
+        const colCoord = colStartAdj + gc * stepC;
+        const px = gx0 + colCoord * cellPitch, py = gy0 + (rStart + gr * stepR) * cellPitch;
+        const scanDist = Math.abs(colCoord - scanCol);
+        const b = clamp(flash * 0.7 + (scanDist < 4 ? (1 - scanDist / 4) * 0.85 : 0));
+        g.save();
+        g.shadowColor = glowCol;
+        g.shadowBlur = (hires ? 5.5 : 12) + b * 12;
+        g.fillStyle = lerpColor(mainCol, "#ffffff", 0.25 + b * 0.65);
+        g.beginPath();
+        g.roundRect(px - halfOuter, py - halfOuter, halfOuter * 2, halfOuter * 2, hires ? 1.2 : 2.8);
+        g.fill();
+        g.fillStyle = rgba("#ffffff", 0.55 + b * 0.45);
+        g.beginPath();
+        g.roundRect(px - halfCore, py - halfCore, halfCore * 2, halfCore * 2, hires ? 0.6 : 1.4);
+        g.fill();
+        g.restore();
+      }
+    }
+  });
+
+  if (slots.length < 4) {
+    const curCol = slotCols[slots.length];
+    const blink = 0.25 + 0.75 * (0.5 + 0.5 * Math.cos(frame * 0.24));
+    for (let r = 2; r <= 8; r++) {
+      g.fillStyle = rgba("#34d399", blink * 0.85);
+      g.beginPath();
+      g.roundRect(gx0 + curCol * cellPitch - 3.6, gy0 + r * cellPitch - 3.6, 7.2, 7.2, 2);
+      g.fill();
+    }
+  }
+  g.restore();
+  g.strokeStyle = "rgba(110, 231, 183, 0.22)";
+  g.lineWidth = 1.6;
+  g.beginPath();
+  g.roundRect(sx, sy, sw, sh, 20);
+  g.stroke();
+  g.restore();
+
+  // 工业战术 32 键虚拟键盘
+  g.save();
+  g.fillStyle = "rgba(9, 16, 14, 0.82)";
+  g.beginPath();
+  g.roundRect(166, 558, 868, 256, 22);
+  g.fill();
+  g.strokeStyle = "rgba(110, 231, 183, 0.10)";
+  g.lineWidth = 1;
+  g.stroke();
+
+  ALL_KEYS.forEach((id) => {
+    const k = MAIN_KEYS[id], glow = keyGlow[id] ?? 0, isMod = id.length > 1, isBack = id === "Backspace";
+    const acc = isBack || id === "X" ? "#f59e0b" : "#34d399";
+    const dy = glow * 3.5, kw = k.w * (1 - glow * 0.03), kh = k.h * (1 - glow * 0.035);
+    const x = k.x - kw / 2, y = k.y - kh / 2 + dy;
+    g.save();
+    g.fillStyle = "#060c0a";
+    g.beginPath();
+    g.roundRect(x, y + 3.8 - dy * 0.7, kw, kh, 10);
+    g.fill();
+    const kg = g.createLinearGradient(x, y, x, y + kh);
+    if (isBack) {
+      kg.addColorStop(0, lerpColor("#d96b27", "#fbbf24", glow * 0.6));
+      kg.addColorStop(1, lerpColor("#a84616", "#f59e0b", glow * 0.4));
+    } else if (glow > 0.05) {
+      kg.addColorStop(0, lerpColor("#284238", acc, glow * 0.75));
+      kg.addColorStop(1, lerpColor("#162822", acc, glow * 0.48));
+    } else if (isMod) {
+      kg.addColorStop(0, "#243831");
+      kg.addColorStop(1, "#172520");
+    } else {
+      kg.addColorStop(0, "#2c453c");
+      kg.addColorStop(1, "#1b2e27");
+    }
+    if (glow > 0.05) { g.shadowColor = acc; g.shadowBlur = 18 * glow; }
+    g.fillStyle = kg;
+    g.beginPath();
+    g.roundRect(x, y, kw, kh, 10);
+    g.fill();
+    g.shadowBlur = 0;
+    g.strokeStyle = glow > 0.05 ? acc : isBack ? "#f79c59" : "rgba(148, 224, 192, 0.22)";
+    g.lineWidth = glow > 0.05 ? 1.6 : 1.1;
+    g.stroke();
+
+    const ink = isBack ? "#fff8ef" : glow > 0.35 ? "#061912" : isMod ? "#8eb8a6" : "#dff7eb";
+    if (id.length === 1) {
+      g.fillStyle = ink;
+      g.font = '600 22px "GeistMono", monospace';
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText(id, k.x, k.y + dy + 0.5);
+    } else if (id === "Mode") {
+      g.fillStyle = ink;
+      g.font = '500 15px "GeistMono", monospace';
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText("123", k.x, k.y + dy + 0.5);
+    } else {
+      drawKeyIcon(g, id, k.x, k.y + dy, id === "Emoji" ? 0.92 : 0.86, ink, 1.85);
+    }
+    g.restore();
+  });
+  g.restore();
+
+  // 三层高能激光束 + 飞行火花 + 字符微影
+  activeBeams.forEach(({ ev, u, slotIdx }) => {
+    const isBack = ev.key === "Backspace";
+    const keyPt = MAIN_KEYS[ev.keyId || ev.key] || MAIN_KEYS[pickLaserVisualKey(ev.key)];
+    const targetPt = slotCenter(clamp(slotIdx, 0, 3));
+    const p0 = isBack ? targetPt : { x: keyPt.x, y: keyPt.y };
+    const p2 = isBack ? { x: keyPt.x, y: keyPt.y } : targetPt;
+    const p1 = { x: (p0.x + p2.x) / 2 + (isBack ? 75 : ev.key === "X" ? -60 : 45), y: Math.min(p0.y, p2.y) + 75 };
+    const pt = (t) => ({
+      x: (1 - t) * (1 - t) * p0.x + 2 * (1 - t) * t * p1.x + t * t * p2.x,
+      y: (1 - t) * (1 - t) * p0.y + 2 * (1 - t) * t * p1.y + t * t * p2.y,
+    });
+    const headU = smoother(u), tailU = Math.max(0, headU - 0.34);
+    const col = ev.accent ? "#fbbf24" : "#34d399", head = pt(headU);
+
+    g.save();
+    g.globalCompositeOperation = "screen";
+    [{ w: 14, color: rgba(col, 0.25) }, { w: 5.5, color: rgba(col, 0.85) }, { w: 2.2, color: "#ffffff" }].forEach((ly) => {
+      g.strokeStyle = ly.color;
+      g.lineWidth = ly.w;
+      g.lineCap = "round";
+      g.beginPath();
+      for (let i = 0; i <= 18; i++) {
+        const q = pt(mix(tailU, headU, i / 18));
+        if (i === 0) g.moveTo(q.x, q.y);
+        else g.lineTo(q.x, q.y);
+      }
+      g.stroke();
+    });
+    drawGlowBlob(g, head.x, head.y, 26, col, 0.9);
+    g.fillStyle = "#ffffff";
+    g.beginPath();
+    g.arc(head.x, head.y, 5.2, 0, TAU);
+    g.fill();
+    for (let i = 0; i < 6; i++) {
+      const sp = pt(clamp(headU - i * 0.055));
+      g.fillStyle = rgba(col, (1 - i / 6) * 0.85);
+      g.beginPath();
+      g.arc(sp.x + (hash(i * 13.3 + ev.press) - 0.5) * 18, sp.y + (hash(i * 29.7 + ev.press) - 0.5) * 18, 2.2 * (1 - i * 0.12), 0, TAU);
+      g.fill();
+    }
+    g.font = '700 18px "PingFang SC", "Hiragino Sans GB", "GeistMono", sans-serif';
+    g.fillStyle = "#ffffff";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(isBack ? "X" : ev.key, head.x, head.y - 18);
+    g.restore();
+  });
+
+  g.restore();
+}
+
+// =========================================================================
+
+
+  function hitTestKey(x, y) {
+    for (const id of ALL_KEYS) {
+      const k = MAIN_KEYS[id];
+      if (Math.abs(x - k.x) <= k.w / 2 + 3 && Math.abs(y - k.y) <= k.h / 2 + 3) return id;
+    }
+    return null;
+  }
+
+  const LASER_LETTERS = ALL_KEYS.filter((k) => k.length === 1);
+  const DYNAMIC_GLYPH_CACHE = {};
+  let rasterCanvas = null;
+
+  function pickLaserVisualKey(ch) {
+    if (MAIN_KEYS[ch]) return ch;
+    const up = String(ch || "").toUpperCase();
+    if (MAIN_KEYS[up]) return up;
+    const cp = String(ch || "A").codePointAt(0) || 65;
+    return LASER_LETTERS[Math.abs(cp) % LASER_LETTERS.length];
+  }
+
+  function getLaserGlyph(ch) {
+    if (DOT_GLYPHS[ch]) return { grid: DOT_GLYPHS[ch], hires: false };
+    const up = String(ch || "").toUpperCase();
+    if (DOT_GLYPHS[up]) return { grid: DOT_GLYPHS[up], hires: false };
+    if (DYNAMIC_GLYPH_CACHE[ch]) return DYNAMIC_GLYPH_CACHE[ch];
+    if (typeof document === "undefined") return null;
+    if (!rasterCanvas) {
+      rasterCanvas = document.createElement("canvas");
+      rasterCanvas.width = 16;
+      rasterCanvas.height = 16;
+    }
+    const rctx = rasterCanvas.getContext("2d", { willReadFrequently: true });
+    rctx.clearRect(0, 0, 16, 16);
+    rctx.fillStyle = "#ffffff";
+    rctx.textAlign = "center";
+    rctx.textBaseline = "middle";
+    rctx.font = '500 14px "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif';
+    rctx.fillText(ch, 8, 8.6);
+    const img = rctx.getImageData(0, 0, 16, 16).data;
+    const grid = [];
+    for (let r = 0; r < 16; r++) {
+      let row = "";
+      for (let c = 0; c < 16; c++) {
+        row += img[(r * 16 + c) * 4 + 3] >= 126 ? "1" : "0";
+      }
+      grid.push(row);
+    }
+    const res = { grid, hires: true };
+    DYNAMIC_GLYPH_CACHE[ch] = res;
+    return res;
+  }
+
+  function createLive(audio) {
+    const st = { events: [], sweepAt: -999 };
+    function pressKey(id, frame) {
+      if (id === "Enter") {
+        st.sweepAt = frame;
+        audio && audio.playLaser("lock");
+        return "全屏翡翠激光扫描锁定！";
+      }
+      if (id === "Backspace") {
+        st.events.push({ key: "Backspace", keyId: "Backspace", press: frame, launch: frame + 1, hit: frame + 16, accent: true, finish: false });
+        audio && audio.playLaser("suck");
+        return "琥珀红光逆向回吸消除字符";
+      }
+      if (id === "Space" || id === "Shift" || id === "Mode" || id === "Emoji") {
+        return "输入汉字或 A–Z 发射翡翠激光，退格键回吸消除";
+      }
+      const chars = Array.from(String(id || "").trim());
+      if (chars.length !== 1) return "输入汉字或 A–Z 发射翡翠激光，退格键回吸消除";
+      const ch = /^[a-z]$/.test(chars[0]) ? chars[0].toUpperCase() : chars[0];
+      let count = 0;
+      for (const e of st.events) count = e.key === "Backspace" ? Math.max(0, count - 1) : Math.min(4, count + 1);
+      if (count >= 4) st.events = [];
+      const isFourth = count === 3;
+      st.events.push({
+        key: ch,
+        keyId: pickLaserVisualKey(ch),
+        press: frame,
+        launch: frame + 2,
+        hit: frame + 14,
+        accent: ch === "X",
+        finish: isFourth,
+      });
+      audio && audio.playLaser(isFourth ? "lock" : "fire");
+      return "发射激光蚀刻「" + ch + "」";
+    }
+    function action(act, frame) {
+      if (act === "clear") { st.events = []; st.sweepAt = -999; return "点阵终端已清空"; }
+      if (act === "boom") {
+        st.events = ["B", "O", "O", "M"].map((ch, i) => ({
+          key: ch, press: frame + i * 10, launch: frame + i * 10 + 2, hit: frame + i * 10 + 13, accent: false, finish: i === 3,
+        }));
+        audio && audio.playLaser("lock");
+        return "齐射激光写入 BOOM！";
+      }
+      if (act === "sweep") { st.sweepAt = frame; audio && audio.playLaser("lock"); return "触发扫描光束"; }
+      return "";
+    }
+    return { pressKey, action, sample: () => st };
+  }
+
+  function renderLive(g, st, frame) {
+    resetCtx(g);
+    const liveTl = { laser: { index: "04", title: "激光输入框", subtitle: "LASER MATRIX", events: st.events } };
+    renderLaserStage(g, frame, liveTl, true);
+    if (st.sweepAt >= 0 && frame - st.sweepAt < 22) {
+      const u = (frame - st.sweepAt) / 22;
+      const sx = mix(182, 1018, smoother(u));
+      g.save();
+      g.globalCompositeOperation = "screen";
+      const sg = g.createLinearGradient(sx - 40, 0, sx + 12, 0);
+      sg.addColorStop(0, "rgba(52,211,153,0)"); sg.addColorStop(0.8, "rgba(52,211,153,0.4)"); sg.addColorStop(1, "rgba(255,255,255,0.75)");
+      g.fillStyle = sg; g.fillRect(sx - 40, 202, 52, 292);
+      g.restore();
+    }
+  }
+
+
+  function renderDemo(g, frame) {
+    resetCtx(g);
+    renderLaserStage(g, frame, DEMO_TIMELINE, true);
+  }
+
+  window.KeyboardUI = {
+    config: { slug: "laser", name: "激光输入框", start: 1050, end: 1230, fps: 60 },
+    renderDemo,
+    renderLive,
+    createLive,
+    hitTestKey,
+  };
+})();
+
+</script>
+  <script data-name="viewer.js">
+// 夏夏的AI灵感 · 独立键盘组件预览与交互控制器（定稿演示 / 自己操作双模式，全面支持中文汉字输入法）。
+(() => {
+  const get = (id) => document.getElementById(id);
+  const cfg = window.EFFECT_SETTINGS || {};
+  const UI = window.KeyboardUI;
+  const spec = UI.config;
+  const canvas = get("stage");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const progress = get("time");
+  const playButton = get("play");
+  const modeButton = get("mode");
+  const soundButton = get("sound");
+  const actionsWrap = get("actions");
+  const status = get("status");
+  const readout = get("readout");
+
+  // 嵌入展馆模式时自动精简外框，最大化舞台展示面积
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("embed") !== "0" || window.self !== window.top) {
+    document.body.classList.add("is-embed");
+  }
+
+  // 动态注入中文/英文输入法输入框，确保桌面拼音与手机中文键盘均可直接打汉字
+  let imeInput = get("imeInput");
+  if (!imeInput && actionsWrap) {
+    imeInput = document.createElement("input");
+    imeInput.id = "imeInput";
+    imeInput.type = "text";
+    imeInput.autocomplete = "off";
+    imeInput.spellcheck = false;
+    imeInput.setAttribute("aria-label", "输入汉字或英文");
+    imeInput.placeholder = "输入中文或英文";
+    actionsWrap.insertBefore(imeInput, actionsWrap.firstChild);
+  }
+
+  const first = spec.start;
+  const last = spec.end;
+  const length = (last - first) / 60;
+  const speed = Number(cfg.speed) || 1;
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const audio = window.KeyboardAudio ? window.KeyboardAudio.create() : null;
+  const live = UI.createLive(audio);
+
+  let mode = "demo";
+  let running = false;
+  let playTime = 0;
+  let anchor = 0;
+  let raf = 0;
+  let paintedFrame = -1;
+  let liveFrame = 0;
+  let soundOn = false;
+  let isComposing = false;
+  const charQueue = [];
+  let queueTimer = 0;
+
+  function notifyParent() {
+    if (window.self === window.top) return;
+    try {
+      window.parent.postMessage({
+        type: "xiaxia-demo-state",
+        hasMode: true,
+        mode,
+        hasSound: Boolean(audio && soundButton),
+        soundOn,
+        supportsChinese: true,
+      }, "*");
+    } catch {}
+  }
+
+  function canvasPoint(e) {
+    const b = canvas.getBoundingClientRect();
+    return {
+      x: ((e.clientX - b.left) / Math.max(1, b.width)) * 1200,
+      y: ((e.clientY - b.top) / Math.max(1, b.height)) * 900,
+    };
+  }
+
+  function position() {
+    if (!running) return playTime;
+    return (playTime + ((performance.now() - anchor) / 1000) * speed) % length;
+  }
+
+  function draw() {
+    if (mode === "demo") {
+      const pos = position();
+      const frame = Math.min(last - 1, first + Math.floor(pos * 60 + 1e-7));
+      if (frame !== paintedFrame) {
+        UI.renderDemo(ctx, frame);
+        paintedFrame = frame;
+      }
+      progress.value = pos;
+      readout.value = pos.toFixed(2) + " / " + length.toFixed(2) + " 秒";
+    } else {
+      liveFrame += 1;
+      UI.renderLive(ctx, live.sample(liveFrame), liveFrame);
+    }
+  }
+
+  function schedule() {
+    if (!raf) {
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        draw();
+        if (running || mode === "live") schedule();
+      });
+    }
+  }
+
+  function pause() {
+    playTime = position();
+    running = false;
+    playButton.textContent = "播放";
+  }
+
+  function play() {
+    if (mode !== "demo") setMode("demo");
+    if (running) return;
+    if (playTime >= length) playTime = 0;
+    anchor = performance.now();
+    running = true;
+    playButton.textContent = "暂停";
+    schedule();
+  }
+
+  function seek(s) {
+    if (mode !== "demo") setMode("demo");
+    const was = running;
+    pause();
+    playTime = Math.min(length, Math.max(0, Number(s) || 0));
+    paintedFrame = -1;
+    draw();
+    if (was) play();
+  }
+
+  function focusIme(allowMobile) {
+    if (!imeInput || mode !== "live") return;
+    const isTouch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    if (isTouch && !allowMobile) return;
+    try {
+      imeInput.focus({ preventScroll: true });
+    } catch {
+      imeInput.focus();
+    }
+  }
+
+  function setMode(next, opts) {
+    if (next === mode) return;
+    pause();
+    mode = next;
+    const isLive = next === "live";
+    get("timeline").hidden = isLive;
+    actionsWrap.hidden = !isLive;
+    modeButton.textContent = isLive ? "返回定稿演示" : "自己操作";
+    modeButton.setAttribute("aria-pressed", String(isLive));
+    status.textContent = isLive ? "支持中文汉字与英文：点击键盘或直接用输入法打字，点「开启声音」听音效。" : "";
+    if (isLive) {
+      if (!(opts && opts.skipFocus) && !matchMedia("(pointer:coarse)").matches) focusIme(false);
+      schedule();
+    } else {
+      paintedFrame = -1;
+      draw();
+    }
+    notifyParent();
+  }
+
+  function triggerKey(id) {
+    if (mode !== "live") setMode("live", { skipFocus: true });
+    if (id==="Backspace" && charQueue.length) {charQueue.pop();return}
+    const msg = live.pressKey(id, liveFrame);
+    if (msg) status.textContent = msg;
+    schedule();
+  }
+
+  // 将连续输入的中文词组按自然打字节奏逐字送入动效引擎
+  function flushCharQueue() {
+    queueTimer = 0;
+    if (!charQueue.length) return;
+    const ch = charQueue.shift();
+    triggerKey(ch === " " ? "Space" : ch);
+    if (charQueue.length) {
+      queueTimer = window.setTimeout(flushCharQueue, Math.max(18, 68-charQueue.length*4));
+    }
+  }
+
+  function commitText(str) {
+    if (!str) return;
+    const pieces = typeof Intl.Segmenter === "function"
+      ? Array.from(new Intl.Segmenter('zh',{granularity:'grapheme'}).segment(str.slice(0,1024)), part=>part.segment)
+      : Array.from(str.slice(0,1024));
+    const chars = pieces.slice(0,96).filter((c) => c !== "\r" && c !== "\n");
+    if (!chars.length) return;
+    if (mode !== "live") setMode("live", { skipFocus: true });
+    if (chars.length === 1 && !charQueue.length) {
+      triggerKey(chars[0] === " " ? "Space" : chars[0]);
+      return;
+    }
+    chars.forEach((c) => charQueue.push(c));
+    if (!queueTimer) flushCharQueue();
+  }
+
+  if (imeInput) {
+    imeInput.addEventListener("compositionstart", () => {
+      isComposing = true;
+    });
+    imeInput.addEventListener("compositionend", (e) => {
+      isComposing = false;
+      const committed = e.data || imeInput.value;
+      imeInput.value = "";
+      commitText(committed);
+    });
+    imeInput.addEventListener("input", () => {
+      if (isComposing) return;
+      const val = imeInput.value;
+      if (!val) return;
+      imeInput.value = "";
+      commitText(val);
+    });
+    imeInput.addEventListener("keydown", (e) => {
+      if (isComposing || e.isComposing || e.keyCode === 229) return;
+      if (e.key === "Backspace" && !imeInput.value) {
+        e.preventDefault();
+        triggerKey("Backspace");
+      } else if (e.key === "Enter" && !imeInput.value) {
+        e.preventDefault();
+        triggerKey("Enter");
+      }
+    });
+  }
+
+  // 长按退格连删；划过不同的琴键/字母时只触发一次新键。
+  let finger=null, lastKey=null, repeatTimer=0
+  function releaseKey(e) {
+    if(finger!==null && e.pointerId!==undefined && finger!==e.pointerId)return
+    clearTimeout(repeatTimer);finger=null;lastKey=null
+  }
+  for(const type of ['pointercancel','pointerup','lostpointercapture'])canvas.addEventListener(type,releaseKey)
+  window.addEventListener('blur',releaseKey)
+  canvas.addEventListener('pointermove',e=>{
+    if(e.pointerId!==finger||mode!=='live')return
+    const pt=canvasPoint(e),key=UI.hitTestKey(pt.x,pt.y)
+    if(key===lastKey)return
+    clearTimeout(repeatTimer)
+    lastKey=key
+    if(key&&/^[a-z]$/i.test(key))triggerKey(key)
+  })
+  canvas.addEventListener("pointerdown", (e) => {
+    if(e.button!==0||finger!==null)return;
+    const pt = canvasPoint(e);
+    const hit = UI.hitTestKey(pt.x, pt.y);
+    if (hit) {
+      e.preventDefault();
+      triggerKey(hit);
+      finger=e.pointerId;lastKey=hit
+      try{canvas.setPointerCapture(finger)}catch{releaseKey(e);return}
+      if(hit==="Backspace")repeatTimer=setTimeout(function erase(){
+        if(finger===null||lastKey!=="Backspace"||mode!=="live")return
+        triggerKey("Backspace")
+        repeatTimer=setTimeout(erase,87)
+      },450)
+    } else if (mode === "live" && pt.y < 520) {
+      // 点击屏幕上方输入展示区，主动拉起桌面/手机中文输入法
+      focusIme(true);
+    } else if (mode === "demo") {
+      running ? pause() : play();
+    }
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.target?.closest?.('button, a, select, [contenteditable="true"]')) return;
+    if (mode !== "live") return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.isComposing || isComposing || e.keyCode === 229) return;
+    if (e.target === imeInput) return;
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+
+    let id = null;
+    if (e.key === "Backspace") id = "Backspace";
+    else if (e.key === "Enter") id = "Enter";
+    else if (e.key === " ") id = "Space";
+    else if (e.key === "Shift") id = "Shift";
+    else if (/^[a-zA-Z]$/.test(e.key)) id = e.key.toUpperCase();
+    else if (Array.from(e.key).length === 1) id = e.key;
+
+    if (id) {
+      e.preventDefault();
+      triggerKey(id);
+    }
+  });
+
+  async function toggleSound() {
+    if (!soundButton || !audio) return false;
+    try {
+      const on = await audio.toggle();
+      soundOn = Boolean(on);
+      soundButton.setAttribute("aria-pressed", String(soundOn));
+      soundButton.textContent = soundOn ? "关闭声音" : "开启声音";
+      notifyParent();
+      return soundOn;
+    } catch {
+      status.textContent = "请直接点击画布下方的「开启声音」按钮启用音效。";
+      return false;
+    }
+  }
+
+  playButton.onclick = () => (running ? pause() : play());
+  get("restart").onclick = () => {
+    pause();
+    seek(0);
+    play();
+  };
+  progress.min = 0;
+  progress.max = length;
+  progress.step = 1 / 60;
+  progress.oninput = () => {
+    pause();
+    seek(+progress.value);
+  };
+  modeButton.onclick = () => setMode(mode === "demo" ? "live" : "demo");
+
+  Array.from(actionsWrap.querySelectorAll("button[data-act]")).forEach((btn) => {
+    btn.onclick = () => {
+      const act = btn.getAttribute("data-act");
+      if (act==="clear"){charQueue.length=0;clearTimeout(queueTimer);queueTimer=0;imeInput.value=""}
+      const msg = live.action(act, liveFrame);
+      if (msg) status.textContent = msg;
+      schedule();
+    };
+  });
+
+  if (soundButton && audio) {
+    soundButton.onclick = () => {
+      toggleSound();
+    };
+  }
+
+  // 接收展馆外框的联动控制指令
+  window.addEventListener("message", (ev) => {
+    const d = ev.data;
+    if (!d || d.type !== "xiaxia-cmd") return;
+    if (d.cmd === "toggle-mode") setMode(mode === "demo" ? "live" : "demo");
+    else if (d.cmd === "set-mode" && (d.value === "live" || d.value === "demo")) setMode(d.value);
+    else if (d.cmd === "toggle-sound") toggleSound();
+    else if (d.cmd === "restart") {
+      if (mode === "live") {
+        live.action("clear", liveFrame);
+        schedule();
+      } else {
+        pause();
+        seek(0);
+        play();
+      }
+    } else if (d.cmd === "focus-ime") {
+      if (mode !== "live") setMode("live", { skipFocus: true });
+      focusIme(true);
+    } else if (d.cmd === "query-state") {
+      notifyParent();
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pause();
+  });
+  window.addEventListener("pagehide", () => {
+    pause();
+    if (queueTimer) clearTimeout(queueTimer);
+    audio && audio.dispose();
+  });
+
+  get("panel").disabled = false;
+  draw();
+  window.singleEffect = {
+    seek,
+    play,
+    pause,
+    setMode,
+    pressKey: triggerKey,
+    inputText: commitText,
+    toggleSound,
+    render: () => draw(),
+    get frame() { return paintedFrame; },
+    get liveState() { return live.sample(liveFrame); },
+    get duration() { return length; },
+    get mode() { return mode; },
+    get soundOn() { return soundOn; },
+  };
+  notifyParent();
+  if (params.get("mode") !== "demo") {
+    setMode("live", { skipFocus: true });
+  } else if (!reduce) {
+    play();
+  }
+})();
+
+</script>
+<script data-name="embed-stage.js">
+(() => {
+  const params = new URLSearchParams(window.location.search);
+  const isEmbed = params.get("embed") !== "0" || window.self !== window.top;
+  if (!isEmbed) return;
+
+  const isCard = params.get("card") === "1";
+  const docEl = document.documentElement;
+  docEl.classList.add("xiaxia-embed");
+  if (isCard) docEl.classList.add("xiaxia-card");
+
+  const hasNativeBridge = Boolean(document.querySelector('script[data-name="viewer.js"]') && window.KeyboardUI);
+
+  function getStageEl() {
+    const main = document.querySelector("main");
+    if (!main) return null;
+    return (
+      main.querySelector(":scope > #stage") ||
+      main.querySelector(":scope > .stage") ||
+      main.querySelector(":scope > canvas#picture") ||
+      main.querySelector(":scope > figure") ||
+      main.querySelector(":scope > .demo")
+    );
+  }
+
+  function detectAspect(stage) {
+    if (!stage) return null;
+    if (stage.tagName === "CANVAS" && stage.width > 0 && stage.height > 0) {
+      return stage.width / stage.height;
+    }
+    const cvs = stage.querySelector("canvas");
+    if (cvs && cvs.width > 0 && cvs.height > 0) {
+      return cvs.width / cvs.height;
+    }
+    const cs = window.getComputedStyle(stage);
+    const ar = cs.aspectRatio;
+    if (ar && ar !== "auto") {
+      const m = ar.match(/([\d.]+)\s*(?:\/\s*([\d.]+))?/);
+      if (m) {
+        const a = parseFloat(m[1]);
+        const b = m[2] ? parseFloat(m[2]) : 1;
+        if (a > 0 && b > 0) return a / b;
+      }
+    }
+    return null;
+  }
+
+  let tallMode = false;
+
+  function syncBackdropToStage(stage) {
+    if (!stage || !document.body) return;
+    // 已声明统一三色底色时，直接锁死展示底色，避免回吸旧的亮蓝/橘红/梅紫渐变
+    const lockedTone = docEl.getAttribute("data-xx-bg");
+    if (lockedTone) {
+      const hex = window.getComputedStyle(docEl).getPropertyValue("--xx-bg").trim();
+      if (hex) {
+        document.body.style.background = hex;
+        const sc = document.getElementById("stageCanvas");
+        if (sc) {
+          sc.style.background = "transparent";
+          sc.style.backgroundImage = "none";
+        }
+        document.querySelectorAll("#back stop").forEach((s) => s.setAttribute("stop-color", hex));
+      }
+      return;
+    }
+    const sc = document.getElementById("stageCanvas");
+    if (sc && !sc.dataset.xxLiftedBg) {
+      const bg = sc.style.background || sc.style.backgroundImage;
+      if (bg && bg !== "none" && bg !== "transparent") {
+        document.body.style.background = bg;
+        sc.style.background = "transparent";
+        sc.dataset.xxLiftedBg = "1";
+        return;
+      }
+    }
+    const cvs = stage.tagName === "CANVAS" ? stage : stage.querySelector("canvas");
+    if (!cvs || cvs.width < 16 || cvs.height < 16) return;
+    try {
+      const ctx = cvs.getContext("2d");
+      if (!ctx) return;
+      const midY = Math.floor(cvs.height / 2);
+      const pL = ctx.getImageData(2, midY, 1, 1).data;
+      const pR = ctx.getImageData(cvs.width - 3, midY, 1, 1).data;
+      if (pL[3] < 240 || pR[3] < 240) return;
+      const cL = "rgb(" + pL[0] + "," + pL[1] + "," + pL[2] + ")";
+      const cR = "rgb(" + pR[0] + "," + pR[1] + "," + pR[2] + ")";
+      document.body.style.background =
+        cL === cR
+          ? cL
+          : "linear-gradient(90deg, " + cL + " 0%, " + cL + " 18%, " + cR + " 82%, " + cR + " 100%)";
+    } catch (_) {}
+  }
+
+  function fitLayout() {
+    const main = document.querySelector("main");
+    if (!main) return;
+    const stage = getStageEl();
+    const vh = window.innerHeight || 600;
+    const vw = main.clientWidth || window.innerWidth || 800;
+
+    if (stage && stage.classList.contains("xiaxia-fit-box")) {
+      stage.classList.remove("xiaxia-fit-box");
+      stage.style.removeProperty("--xx-fit-w");
+      stage.style.removeProperty("--xx-fit-h");
+    }
+
+    const csMain = window.getComputedStyle(main);
+    const padY = (parseFloat(csMain.paddingTop) || 0) + (parseFloat(csMain.paddingBottom) || 0);
+    const padX = (parseFloat(csMain.paddingLeft) || 0) + (parseFloat(csMain.paddingRight) || 0);
+    const gap = parseFloat(csMain.rowGap || csMain.gap) || 7;
+
+    let otherH = padY;
+    let visibleCount = 0;
+    Array.from(main.children).forEach((el) => {
+      const cs = window.getComputedStyle(el);
+      if (cs.display === "none") return;
+      visibleCount += 1;
+      if (el === stage) return;
+      otherH += el.getBoundingClientRect().height;
+    });
+    if (visibleCount > 1) otherH += gap * (visibleCount - 1);
+
+    const availW = Math.max(120, vw - padX);
+    const availH = Math.max(100, vh - otherH - 2);
+
+    const isDomDemo = stage && stage.classList.contains("demo");
+    const isFigure = stage && stage.tagName === "FIGURE";
+    const ratio = !isDomDemo && !isFigure ? detectAspect(stage) : null;
+
+    if (stage && ratio) {
+      let fitW = availW;
+      let fitH = fitW / ratio;
+      if (fitH > availH) {
+        fitH = availH;
+        fitW = fitH * ratio;
+      }
+      stage.classList.add("xiaxia-fit-box");
+      stage.style.setProperty("--xx-fit-w", Math.floor(fitW) + "px");
+      stage.style.setProperty("--xx-fit-h", Math.floor(fitH) + "px");
+    }
+
+    if (!isCard) {
+      docEl.classList.remove("xiaxia-tall");
+      const needScroll =
+        (isDomDemo && stage.scrollHeight > availH + 22) ||
+        main.scrollHeight > vh + 24;
+      tallMode = Boolean(needScroll);
+      if (tallMode) docEl.classList.add("xiaxia-tall");
+    }
+    syncBackdropToStage(stage);
+    reportState();
+  }
+
+  function getControlState() {
+    const modeBtn = document.getElementById("mode");
+    const soundBtn = document.getElementById("sound");
+    const imeInput = document.getElementById("imeInput");
+    const isLive = modeBtn ? (modeBtn.getAttribute("aria-pressed") === "true" || /返回|回到/.test(modeBtn.textContent)) : false;
+    const soundOn = soundBtn ? soundBtn.getAttribute("aria-pressed") === "true" : false;
+    return {
+      hasMode: Boolean(modeBtn),
+      mode: isLive ? "live" : "demo",
+      hasSound: Boolean(soundBtn),
+      soundOn,
+      supportsChinese: Boolean(imeInput || window.KeyboardUI),
+    };
+  }
+
+  function reportState() {
+    try {
+      window.parent.postMessage(
+        Object.assign({ type: "xiaxia-demo-state" }, getControlState()),
+        "*"
+      );
+    } catch {}
+  }
+
+  // 支持 ?mode=live 自动进入「自己操作」模式（保证仅触发一次，避免无 aria-pressed 的按钮被点两次）
+  if (params.get("mode") !== "demo") {
+    let tries = 0;
+    let done = false;
+    const autoClickMode = () => {
+      if (done) return;
+      tries += 1;
+      const btn = document.getElementById("mode");
+      const fieldset = btn ? btn.closest("fieldset") : null;
+      const locked = Boolean(btn && (btn.disabled || (fieldset && fieldset.disabled)));
+      if (btn && !locked) {
+        done = true;
+        const alreadyLive = btn.getAttribute("aria-pressed") === "true" || !/自己/.test(btn.textContent || "");
+        if (!alreadyLive) {
+          btn.click();
+          setTimeout(fitLayout, 100);
+        }
+        return;
+      }
+      if (tries < 25) setTimeout(autoClickMode, 80);
+    };
+    setTimeout(autoClickMode, 100);
+  }
+
+  window.addEventListener("message", (ev) => {
+    const d = ev.data;
+    if (!d || d.type !== "xiaxia-cmd") return;
+    if (d.cmd === "query-state") { fitLayout(); return; }
+    if (hasNativeBridge) return;
+    if (d.cmd === "toggle-mode") {
+      const btn = document.getElementById("mode");
+      if (btn) btn.click();
+    } else if (d.cmd === "set-mode") {
+      const btn = document.getElementById("mode");
+      const wantLive = d.value === "live";
+      if (btn && (btn.getAttribute("aria-pressed") === "true") !== wantLive) btn.click();
+    } else if (d.cmd === "toggle-sound") {
+      const btn = document.getElementById("sound");
+      if (btn) btn.click();
+    } else if (d.cmd === "restart") {
+      const btn = document.getElementById("restart") || document.getElementById("reset");
+      if (btn) btn.click();
+    }
+    setTimeout(reportState, 80);
+  });
+
+  window.addEventListener("resize", fitLayout, { passive: true });
+  document.addEventListener("click", () => setTimeout(fitLayout, 60), true);
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      fitLayout();
+      setTimeout(fitLayout, 180);
+      setTimeout(fitLayout, 520);
+    });
+  } else {
+    fitLayout();
+    setTimeout(fitLayout, 180);
+    setTimeout(fitLayout, 520);
+  }
+})();
+
+</script>
+</body>
+</html>

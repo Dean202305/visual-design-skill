@@ -9,3 +9,5 @@
 v1.5.0 的设计证据工作法参考 Huashu Design（花叔）的方向探索、打磨环及事实检查分工；工具为独立实现。其 MIT 许可与固定来源见 [适配声明](skills/visual-design/resources/design-core/huashu-design/ADAPTATION.md)。本仓库不包含其演示贴纸、风格样张、原版脚本、云工具或 hooks。
 
 v1.6.0 的界面精修流程及可选视频渲染器改编自 Damir Sokolovsky（@heydamir）的 unslop，适用 CC BY 4.0。[改编说明与许可](skills/visual-design/resources/design-core/unslop/ADAPTATION.md)。
+
+夏夏设计工坊的五个生成器、配套资源与词表由夏夏的AI灵感提供，按 MIT 许可分发。[固定来源与说明](skills/visual-design/references/xiaxia.md) · [许可全文](skills/visual-design/resources/design-core/xiaxia-design/assets/LICENSE.txt)。

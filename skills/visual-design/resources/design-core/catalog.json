@@ -17,6 +17,12 @@
       "commit": "e8d1148a80d5a281d4247cffe320add3df017928",
       "license": "MIT",
       "scope": "Workflow ideas adapted; only original LICENSE vendored. No upstream executable or style specimens bundled."
+    },
+    "xiaxia-design": {
+      "repository": "xiaxia-motion/xiaxia-design-skill",
+      "commit": "090c6d478ad585315cb3b6179b9e87e36e02b16f",
+      "license": "MIT",
+      "reviewed": "2026-12-17"
     }
   },
   "files": {
@@ -553,6 +559,546 @@
       "upstream_path": "LICENSE",
       "sha256": "6d6a2a9caf2e6d2b76974050427053b2892d8aa4c33fd168ce63a537fcee9d96",
       "bytes": 1086
+    },
+    "xiaxia-design/assets/LICENSE.txt": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/LICENSE.txt",
+      "sha256": "a7c6caeeb2842a845943bb28f68390cc413372081aed2ec0961629121d4ba68d",
+      "bytes": 1074
+    },
+    "xiaxia-design/assets/apps.json": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/apps.json",
+      "sha256": "05f306b8f7b6f68c83a19ac9580610792e4f3a62088a9d73402685891c4705e7",
+      "bytes": 125
+    },
+    "xiaxia-design/assets/backdrop/paint.js": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/backdrop/paint.js",
+      "sha256": "2708c180f914dd07e7f2fa0166087bf338cc955d2c7d7fce9f71bfef2dabfe33",
+      "bytes": 20019
+    },
+    "xiaxia-design/assets/backdrop/stage.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/backdrop/stage.html",
+      "sha256": "11874b7ceb838fa8b328b5253420c4541d827fe9aca7e158064111cb239c24e9",
+      "bytes": 9657
+    },
+    "xiaxia-design/assets/base0.json": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/base0.json",
+      "sha256": "d7979761d463635967c3d6dfe20f028539b41350b770c8f1889c9a9b8a8b01a7",
+      "bytes": 1085250
+    },
+    "xiaxia-design/assets/base8.json": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/base8.json",
+      "sha256": "18c2b625fd6a3370b004b676f4e7f9eb2e604251253072d35b280eee828ea39c",
+      "bytes": 1161283
+    },
+    "xiaxia-design/assets/compare.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/compare.html",
+      "sha256": "f921d0abe6f2558eede66f2ed805a3309139f7b16cb6149cb2c69997068ec600",
+      "bytes": 9329
+    },
+    "xiaxia-design/assets/focus.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/focus.html",
+      "sha256": "0735aef1c31953da55d5f561adc7293cc902b0d7e9ed9a8acf2e0ef9ab16b7a4",
+      "bytes": 15003
+    },
+    "xiaxia-design/assets/journal.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/journal.html",
+      "sha256": "91223b4a5a85ae1da8cc0aacadd258152ae9661e3ecc91622dfac8eb7b76c7b0",
+      "bytes": 20810
+    },
+    "xiaxia-design/assets/library.json": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/library.json",
+      "sha256": "e5aaac699a8d4602228c903ff88b59282a2113636be2bd2ef009442b0b6998a9",
+      "bytes": 25632
+    },
+    "xiaxia-design/assets/params.json": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/params.json",
+      "sha256": "493c9b84a82df01d1b64f7a0a6dfccf7ada25350cad7b0da59d8b713e6ec560e",
+      "bytes": 432212
+    },
+    "xiaxia-design/assets/parts.json": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/parts.json",
+      "sha256": "dad4575b8ac7476d06e77784ff5608eb2c70e0b29c844301c57a204d7836430d",
+      "bytes": 167840
+    },
+    "xiaxia-design/assets/player.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/player.html",
+      "sha256": "0c538476d756a9b88e1a2e922e753588fdd2aac5c420458c3b86f6d073d38d26",
+      "bytes": 31586
+    },
+    "xiaxia-design/assets/poster/editor.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/poster/editor.html",
+      "sha256": "2b8b0a9b628283548f8069414302b92e3474e841e2d5ce8ccf29de64676622fa",
+      "bytes": 30861
+    },
+    "xiaxia-design/assets/site/album.json": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/site/album.json",
+      "sha256": "73dd08495c95fb8f988272a8d50322cd062b43634201b207c846fff326020330",
+      "bytes": 1106340
+    },
+    "xiaxia-design/assets/site/edit.css": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/site/edit.css",
+      "sha256": "e35af9a9ccbd75e784f2c477811a1a410c5cbd9d1c496dbb11eb2392dcf7980a",
+      "bytes": 9093
+    },
+    "xiaxia-design/assets/site/edit.js": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/site/edit.js",
+      "sha256": "57b88268449e998e262412e94107918a4f3ad5e8bd5b463806061e9461f7a6bd",
+      "bytes": 20169
+    },
+    "xiaxia-design/assets/site/page.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/site/page.html",
+      "sha256": "2ddf2ae4f380ce862e62e11a3bf3ed8fa6c91ffb358f599353391ea1e8179090",
+      "bytes": 936
+    },
+    "xiaxia-design/assets/site/pages.json": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/site/pages.json",
+      "sha256": "209f35e3cd4140c63ae1ef5edb48258c659fddf5ccfa642b42ecc9e7a99ea880",
+      "bytes": 12670
+    },
+    "xiaxia-design/assets/site/site.css": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/site/site.css",
+      "sha256": "7eeaac4fd95579a4fcc4e5b5513329d0713997724723b471dece188dec64f2a7",
+      "bytes": 32726
+    },
+    "xiaxia-design/assets/site/site.js": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/site/site.js",
+      "sha256": "660c1a16ef8958c0f4223af4f5a37b1aac27edac295c40c5bfb3764670925b4f",
+      "bytes": 30073
+    },
+    "xiaxia-design/assets/special/22-keyboard-cat.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/22-keyboard-cat.html",
+      "sha256": "c172b83a75497916a58e2d9a607b182787147b25f34e41bfe973e05ae234350a",
+      "bytes": 82181
+    },
+    "xiaxia-design/assets/special/22-keyboard-garden.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/22-keyboard-garden.html",
+      "sha256": "20fdc7e49c690a38a11d9bfb012317b36ad0e8a446d5cdd630751dc970718cb4",
+      "bytes": 78713
+    },
+    "xiaxia-design/assets/special/22-keyboard-laser.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/22-keyboard-laser.html",
+      "sha256": "da12e97eb1208a107fca86184a023cdeb0727b9c616d27f9895c927a2b0d85cf",
+      "bytes": 76099
+    },
+    "xiaxia-design/assets/special/22-keyboard-melody.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/22-keyboard-melody.html",
+      "sha256": "3601b3fc30ac51c415e0df0cd8297900770aeb462698b8084f496cac9f40fb3a",
+      "bytes": 82505
+    },
+    "xiaxia-design/assets/special/22-keyboard-typewriter.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/22-keyboard-typewriter.html",
+      "sha256": "e6225d8f69c7c54c6eb5367f1a31a0991d45794e1dd3ccd46bb010b55d6d50ba",
+      "bytes": 80775
+    },
+    "xiaxia-design/assets/special/26-switch-brutal.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/26-switch-brutal.html",
+      "sha256": "dc8ce167763808796337607515ba67c61a49c2a887633bedf14a49a866dfc67d",
+      "bytes": 61041
+    },
+    "xiaxia-design/assets/special/26-switch-cyber.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/26-switch-cyber.html",
+      "sha256": "738aa1f79cc6b97db314949b0bc7620576a1d760834fa009d72951f3dc965de2",
+      "bytes": 65600
+    },
+    "xiaxia-design/assets/special/26-switch-flap.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/26-switch-flap.html",
+      "sha256": "64c7d78745941a7fcbad8a13846390f9f54d67b432f6b248d5c2f9feb637da7e",
+      "bytes": 62970
+    },
+    "xiaxia-design/assets/special/26-switch-glass.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/26-switch-glass.html",
+      "sha256": "5ca18b51049dc9567eb4843bfbaeb5b9cf31931660c84b1dd2a7c10de6e12d52",
+      "bytes": 68388
+    },
+    "xiaxia-design/assets/special/26-switch-jelly.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/26-switch-jelly.html",
+      "sha256": "a439f999a0f0e37d244336eb057aaebe0844c604e904c6b60d00b707bf495cb0",
+      "bytes": 65115
+    },
+    "xiaxia-design/assets/special/26-switch-lamp.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/26-switch-lamp.html",
+      "sha256": "51d9cff7b9e414b43c8f05aa41ad77cbcc1523973f2b75351f84dcfc8741bc9d",
+      "bytes": 65390
+    },
+    "xiaxia-design/assets/special/26-switch-metal.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/26-switch-metal.html",
+      "sha256": "6dd4ce21789ac11f6baaf65c16d1cec99c1c69f79fe142e8acd8d851765cec14",
+      "bytes": 66958
+    },
+    "xiaxia-design/assets/special/26-switch-pixel.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/26-switch-pixel.html",
+      "sha256": "c417eb13655d43063522dd9c37267aba0293a52a3060558a542012f43d5e440a",
+      "bytes": 63920
+    },
+    "xiaxia-design/assets/special/26-switch-sky.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/26-switch-sky.html",
+      "sha256": "3b189c8d3a9ddb291bc2b0bd0b71349e12837cc5793437d28b8efd54a5b1f7e8",
+      "bytes": 65478
+    },
+    "xiaxia-design/assets/special/27-progress-cyber.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/27-progress-cyber.html",
+      "sha256": "4b456c1494b541bc677ff4b3010606ce1a182c29fd13b45cb949e6416294d9e5",
+      "bytes": 57771
+    },
+    "xiaxia-design/assets/special/27-progress-flap.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/27-progress-flap.html",
+      "sha256": "010c1e6e93644ee0ad5e9a450d3deee40240c1f4f199a97c68c4062bc357d4a1",
+      "bytes": 56759
+    },
+    "xiaxia-design/assets/special/27-progress-fuse.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/27-progress-fuse.html",
+      "sha256": "4404332a05349ab66a6cd151dc2e8241bdafa0b510f6d4734c6382b5f0f84d35",
+      "bytes": 61158
+    },
+    "xiaxia-design/assets/special/27-progress-ink.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/27-progress-ink.html",
+      "sha256": "f423feb0428cad0fa2f699dc3d0f954297e2d3abda56a2712c15cf4cd2c1448e",
+      "bytes": 60347
+    },
+    "xiaxia-design/assets/special/27-progress-jelly.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/27-progress-jelly.html",
+      "sha256": "bd95ddd5a9fabaa588122a3ae015d79db82d18d4747568350d4981b52884b3d6",
+      "bytes": 56823
+    },
+    "xiaxia-design/assets/special/27-progress-laser.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/27-progress-laser.html",
+      "sha256": "881ff874e78a8ea851563d59671b6b6275a0c1a80aaababbe9db4a963d466f04",
+      "bytes": 61235
+    },
+    "xiaxia-design/assets/special/27-progress-liquid.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/27-progress-liquid.html",
+      "sha256": "ea316065de868696c96b198a7a321339c07241132d5a5037a36a12ad4ef427d8",
+      "bytes": 61772
+    },
+    "xiaxia-design/assets/special/27-progress-magma.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/27-progress-magma.html",
+      "sha256": "3775ee312a2440cfe62e32634c1ec4f31fb42be5092b54708f2b7e53588857d4",
+      "bytes": 60118
+    },
+    "xiaxia-design/assets/special/27-progress-zipper.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/27-progress-zipper.html",
+      "sha256": "32742ce07e0b4b5f57bb65596992103c505d04f3c7884c55cf6f13b6a07bb876",
+      "bytes": 60547
+    },
+    "xiaxia-design/assets/special/28-volume-brutal.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/28-volume-brutal.html",
+      "sha256": "df51c41b18a2c83fca3eb95a65222c1c53622c51d4b60bd9836e00407dd40fd8",
+      "bytes": 59894
+    },
+    "xiaxia-design/assets/special/28-volume-dbmeter.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/28-volume-dbmeter.html",
+      "sha256": "142316c0e3bfb2e701e9378247ab7593f66e827366551735b2e8e84e9b4d2290",
+      "bytes": 62086
+    },
+    "xiaxia-design/assets/special/28-volume-fader.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/28-volume-fader.html",
+      "sha256": "af8160c859b79c9256c1c095667da089eaf1125e389eaa8c2d090142ca44e2d1",
+      "bytes": 60861
+    },
+    "xiaxia-design/assets/special/28-volume-fork.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/28-volume-fork.html",
+      "sha256": "a1b8c5ee5c3bffb295828cbc5cbb0e08141c9eaf9c78fb5252d947a07bceb5df",
+      "bytes": 62953
+    },
+    "xiaxia-design/assets/special/28-volume-glass.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/28-volume-glass.html",
+      "sha256": "331b077c4d8bd674483bcbd8fe333354a1194ee4752e463b691fb0a1ccbc1797",
+      "bytes": 60468
+    },
+    "xiaxia-design/assets/special/28-volume-louvers.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/28-volume-louvers.html",
+      "sha256": "0f2fc2489dcfdee972749c23d5be63e1f3744e906055f625b68d8c500315ac40",
+      "bytes": 59068
+    },
+    "xiaxia-design/assets/special/28-volume-spectrum.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/28-volume-spectrum.html",
+      "sha256": "c0f64933ca391bc90623c4ff87492a11c7ee884177a69593bfb5cb600ea81c28",
+      "bytes": 60095
+    },
+    "xiaxia-design/assets/special/28-volume-string.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/28-volume-string.html",
+      "sha256": "335a8d109d6a2acca0e1ee7067a285b271bf36cd8ed271c0b3c4372889bcf1fc",
+      "bytes": 61069
+    },
+    "xiaxia-design/assets/special/28-volume-subwoofer.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/28-volume-subwoofer.html",
+      "sha256": "9d0afb2e187c06b83fce084d5a8646566fbe3469166dc95ea515beff6588f7c4",
+      "bytes": 62190
+    },
+    "xiaxia-design/assets/special/xs-lab-jelly-orchard.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-lab-jelly-orchard.html",
+      "sha256": "dc25da410ad1dffc78e93964d820b6568b4489a338891552c05af83831769f1f",
+      "bytes": 23449
+    },
+    "xiaxia-design/assets/special/xs-lab-morph-toolbar.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-lab-morph-toolbar.html",
+      "sha256": "60d84e529ecd0bd0b671ae4158ad0663c11cab6445981f8ddfa21da3df5914a2",
+      "bytes": 24956
+    },
+    "xiaxia-design/assets/special/xs-lab-reaction-fan.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-lab-reaction-fan.html",
+      "sha256": "66a69948b50feb18c3730fd5e3a77b81337f891d27b78c6ef26aef3adff4c192",
+      "bytes": 25550
+    },
+    "xiaxia-design/assets/special/xs-particles-aurora-fjord.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-particles-aurora-fjord.html",
+      "sha256": "dfa0914ec5d9381b3d08b8af31003bfe9f6c4e7d30ed53c69bbd9190649bfd1b",
+      "bytes": 13232
+    },
+    "xiaxia-design/assets/special/xs-particles-celebration.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-particles-celebration.html",
+      "sha256": "0f9b2cd9539c127c13c4b006192817eb156edd070dd2f7d452c9c0829497cb0c",
+      "bytes": 13054
+    },
+    "xiaxia-design/assets/special/xs-particles-chromatic-prism.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-particles-chromatic-prism.html",
+      "sha256": "e594ca4174b460c497cbfc0a947f1b31d91a5ebca2ab1264db4046f3fa6d7502",
+      "bytes": 13583
+    },
+    "xiaxia-design/assets/special/xs-particles-event-horizon.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-particles-event-horizon.html",
+      "sha256": "687d133119066f51432f68650bd4e4be9873c9c64067183b107e28cc261b2a15",
+      "bytes": 13604
+    },
+    "xiaxia-design/assets/special/xs-particles-firefly-grove.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-particles-firefly-grove.html",
+      "sha256": "06bec5f88b35e9d06826f69a1b390f0a879c135f66d3b12956543e5ef0a76ebf",
+      "bytes": 13436
+    },
+    "xiaxia-design/assets/special/xs-particles-flux.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-particles-flux.html",
+      "sha256": "12b1b81f02205101b4b590a95ac606a195a8fe0d7ca2648f04e4ad490baaaa5f",
+      "bytes": 13693
+    },
+    "xiaxia-design/assets/special/xs-particles-local-dandelion.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-particles-local-dandelion.html",
+      "sha256": "21112d56f882622f6b4a31eb1a6bdf474e8b20f8faa39923da97f48592369bb5",
+      "bytes": 16763
+    },
+    "xiaxia-design/assets/special/xs-particles-local-flame.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-particles-local-flame.html",
+      "sha256": "fbc19bfad53a7c7b1f42e42dde0a20b16e7a0ec6c50956ca79c8bf19e58b0c77",
+      "bytes": 17740
+    },
+    "xiaxia-design/assets/special/xs-particles-local-floating-ink.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-particles-local-floating-ink.html",
+      "sha256": "456a062301c2b1ef9ed7facd18bcbc3bec97b396644b001f9bb4fffe26790b0e",
+      "bytes": 17432
+    },
+    "xiaxia-design/assets/special/xs-particles-local-flock.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-particles-local-flock.html",
+      "sha256": "26ab770b11fd44636aa1aa978ae75ac9f669eaa8079c6070fa9c7f4c3b8ead31",
+      "bytes": 20472
+    },
+    "xiaxia-design/assets/special/xs-particles-local-luminous-bloom.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-particles-local-luminous-bloom.html",
+      "sha256": "2c56285ac00ad2e18791a6b97dd9098513264474d79e3d17a6fef49956dd7933",
+      "bytes": 16152
+    },
+    "xiaxia-design/assets/special/xs-particles-local-nebula.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-particles-local-nebula.html",
+      "sha256": "f0e45c4ce70853cf7c19a1cd4c24426aed73b1878ed519da5214a461072f06f3",
+      "bytes": 16562
+    },
+    "xiaxia-design/assets/special/xs-particles-local-pinwheel.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-particles-local-pinwheel.html",
+      "sha256": "f234c93c7dabb73cbfe4a564a20d3620d1e87264dbddb95628875e4787c1936d",
+      "bytes": 16218
+    },
+    "xiaxia-design/assets/special/xs-particles-local-synapse.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-particles-local-synapse.html",
+      "sha256": "d39a965ac5cfa07e8c1e154a90a4b3fc189f0024d8f4cf6c6f7c5324e37a69a2",
+      "bytes": 18269
+    },
+    "xiaxia-design/assets/special/xs-particles-local-voyage.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-particles-local-voyage.html",
+      "sha256": "8cd2418debeb600bb237bf8bbaaa9977726b06d1e5454c3d63741ac12df37510",
+      "bytes": 16574
+    },
+    "xiaxia-design/assets/special/xs-particles-medusa.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-particles-medusa.html",
+      "sha256": "5dbcfcdb60adcea785de9355d2e2e6b0fd466913ff73efd06f37a9c5764ae85c",
+      "bytes": 13598
+    },
+    "xiaxia-design/assets/special/xs-particles-morpho.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-particles-morpho.html",
+      "sha256": "11de95244cf8dc2c043576b28fa108a168785dc5aeb6ea081eb3184274d1bb36",
+      "bytes": 13358
+    },
+    "xiaxia-design/assets/special/xs-particles-phase-wave.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-particles-phase-wave.html",
+      "sha256": "12bfa23c57368817652667e352c809ea5e9c6a8e0bd8b1e366c133f8e0a5038f",
+      "bytes": 12540
+    },
+    "xiaxia-design/assets/special/xs-particles-phyllotaxis.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-particles-phyllotaxis.html",
+      "sha256": "4c26b57f5638177b0d27a06d6302de099512d9c1ded61e768e9248e308d7c596",
+      "bytes": 13030
+    },
+    "xiaxia-design/assets/special/xs-particles-ridge-map.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-particles-ridge-map.html",
+      "sha256": "af74c48854f14579ce9f1b49d81bbf7a249cefc7db38fbb7cd31ae8b1c4b72dc",
+      "bytes": 13303
+    },
+    "xiaxia-design/assets/special/xs-particles-soap-film.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-particles-soap-film.html",
+      "sha256": "e5ec71b9f7eee33dc8bc6e8e093d57d9c612d71972e206994c68988f40593d7e",
+      "bytes": 14068
+    },
+    "xiaxia-design/assets/special/xs-particles-solar-clock.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-particles-solar-clock.html",
+      "sha256": "e006dfb8d7afa95e81ca26dfe941d19c542b1d98574a31acee62d7122c7dc73d",
+      "bytes": 13342
+    },
+    "xiaxia-design/assets/special/xs-particles-trefoil.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-particles-trefoil.html",
+      "sha256": "1673da721b890f62a60ddbee1faf9cfbb7930afbbe4d7dbac9bd25fddbf019d1",
+      "bytes": 12661
+    },
+    "xiaxia-design/assets/special/xs-particles-type-dust.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-particles-type-dust.html",
+      "sha256": "65aa7693157283a2e5f38b18f5a3e259eefee234639a7288480fd0b3382e2386",
+      "bytes": 13158
+    },
+    "xiaxia-design/assets/special/xs-particles-water-garden.html": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/assets/special/xs-particles-water-garden.html",
+      "sha256": "09ab4801eb21806890a5945ac92d2d6460df2ccd02efa83386672497fff383cd",
+      "bytes": 13974
+    },
+    "xiaxia-design/references/backdrop.md": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/references/backdrop.md",
+      "sha256": "377f20e420c245069c163637da883ff31068232bcb7e77c86aecf08eec91113c",
+      "bytes": 2295
+    },
+    "xiaxia-design/references/catalog.md": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/references/catalog.md",
+      "sha256": "6585b41de2865278388950e4f182723edc44d6fa0e515cfa0fef617046e84fed",
+      "bytes": 12386
+    },
+    "xiaxia-design/references/deck.md": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/references/deck.md",
+      "sha256": "d2f3371979ee05f610a8a5676970af01c043927e81f921e27c612bd5c46f0b66",
+      "bytes": 5690
+    },
+    "xiaxia-design/references/poster.md": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/references/poster.md",
+      "sha256": "52a7f43de0cc88c68abe8792d06b5281bd2f593ccc8755122c0d723b1db27544",
+      "bytes": 8416
+    },
+    "xiaxia-design/scripts/backdrop.py": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/scripts/backdrop.py",
+      "sha256": "0c89f335244b79db5b9316cb2c8e093dbc018eca53e6c3fa1361d8f3350a50c7",
+      "bytes": 3147
+    },
+    "xiaxia-design/scripts/deck.py": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/scripts/deck.py",
+      "sha256": "b21e5df0fa5c2b9340ae27f5b11644298e2b3dc6d26997f4d565ab0d1f9e6c2d",
+      "bytes": 54784
+    },
+    "xiaxia-design/scripts/poster.py": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/scripts/poster.py",
+      "sha256": "a5a632c71797dc7fd04cb9325b42c21f8640556a512243b46c5c2fb9dc470e5f",
+      "bytes": 5874
+    },
+    "xiaxia-design/scripts/ui.py": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/scripts/ui.py",
+      "sha256": "6bdf6e0fabe132829cd31e5098c2614060a619ce5345b8bc98d6904df049e7f1",
+      "bytes": 11512
+    },
+    "xiaxia-design/scripts/webpage.py": {
+      "source": "xiaxia-design",
+      "upstream_path": "xiaxia-design/scripts/webpage.py",
+      "sha256": "666c33220a3338a78b0f31c011cbc0e954a754328e55fa9c56813271ea9a2962",
+      "bytes": 16825
     }
   },
   "blueprints": {
