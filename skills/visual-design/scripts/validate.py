@@ -82,7 +82,7 @@ def validate(root, profile="portable"):
         if path.is_symlink():
             errors.append("Unexpected symlink: " + relative)
             continue
-        if path.suffix not in {".md", ".py", ".yaml"} and path.relative_to(root).as_posix() not in permitted_resources:
+        if path.suffix not in {".md", ".py", ".yaml"} and path.relative_to(root).as_posix() not in permitted_resources and path.relative_to(root).as_posix() not in {"assets/micro-lab.html", "scripts/layout_audit.cjs"}:
             errors.append("Unexpected publication file type: " + relative)
             continue
         text = path.read_text(encoding="utf-8")

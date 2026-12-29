@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>微交互实验室 · Visual Design</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#e7f0f7,#fff 52%,#f7ecda);min-height:100vh;color:#20364c;font:15px/1.5 system-ui;font-variant-numeric:tabular-nums}main{width:min(92%,640px);margin:auto;padding:5vh 0}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}h1{font-size:26px;margin:4px 0}small,p{color:#526478}section{background:white;padding:clamp(16px,4vw,26px);box-shadow:0 6px 26px #1637520e;border-radius:18px;margin:16px 0}label,button{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:6px}button{font:inherit;border:0;justify-content:center;color:inherit;background:none;padding:0 16px}nav{background:#edf2f7;padding:4px;border-radius:14px;position:relative;display:flex;isolation:isolate}nav:before{content:'';position:absolute;inset:4px 50% 4px 4px;background:white;border-radius:11px;z-index:-1;box-shadow:0 1px 6px #17345119;transition:left .22s,right .14s}nav.alt:before{left:50%;right:4px;transition:left .14s,right .22s}nav button{flex:1}button[aria-pressed=true]{font-weight:bold}#bars{height:146px;display:flex;background:repeating-linear-gradient(0deg,#edf2f7 0 1px,transparent 1px 33%);align-items:end}i{flex:1;margin:0 3%;background:#dce6ee;border-radius:6px 6px 0 0;transition:height .22s,background .12s}i.on{background:#355877;box-shadow:inset 0 4px #be904f}input{accent-color:#244465}input[type=range]{width:100%;margin:0;height:44px;cursor:ew-resize;touch-action:pan-y}output{font-size:26px;font-weight:650}#submit{background:#24364a;color:white;border-radius:13px;min-width:132px}#submit:active{transform:scale(.98)}#submit:disabled{opacity:.78}#status{margin-bottom:0}body.quiet * ,body.quiet *:before{transition:none!important;transform:none!important}@media(prefers-reduced-motion:reduce){*,*:before{transition:none!important;transform:none!important}}
+</style><main><small>VISUAL DESIGN　/　交互实验室</small><header><h1>每周事项跟进</h1><label><input id="quiet" type="checkbox">减少动效</label></header>
+<section><nav aria-label="统计指标"><button aria-pressed="true">新增事项</button><button aria-pressed="false">完成验收</button></nav><p class="row"><span id="day">周五</span><output id="value">14 项</output></p><div id="bars" aria-hidden="true"><i style="height:42%" class=""></i><i style="height:72%" class=""></i><i style="height:30%" class=""></i><i style="height:60%" class=""></i><i style="height:84%" class="on"></i><i style="height:30%" class=""></i><i style="height:18%" class=""></i></div><input type="range" id="cursor" aria-label="选择日期" min="0" max="6" value="4"><footer><small>周一</small><small>拖动滑块或按方向键</small><small>周日</small></footer></section>
+<section><header><b>保存当前视图</b><label><input id="fail" type="checkbox">模拟一次失败</label></header><footer><span id="selection">周五 · 新增事项</span><button id="submit">保存视图</button></footer><p id="status" role="status">使用示例数据，保存仅在本页有效。</p></section></main>
+<script>
+const el=id=>document.getElementById(id),tabs=[...document.querySelectorAll('nav button')],series=[[7,12,5,10,14,5,3],[3,9,4,8,11,4,2]],cursor=el('cursor'),submit=el('submit');
+let index=0,saved='';
+const bars=[...el('bars').children];
+function render(){
+ const n=+cursor.value,label='周'+'一二三四五六日'[n],amount=series[index][n]+' 项';
+ tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===index));tabs[0].parentElement.classList.toggle('alt',!!index);
+ bars.forEach((b,i)=>{b.style.height=series[index][i]*6+'%';b.classList.toggle('on',i===n)});
+ el('day').textContent=label;el('value').textContent=amount;cursor.setAttribute('aria-valuetext',label+amount);el('selection').textContent=label+' · '+tabs[index].textContent;
+}
+tabs.forEach((b,i)=>b.onclick=()=>{index=i;render()});cursor.oninput=render;render();
+el('quiet').onchange=e=>document.body.classList.toggle('quiet',e.target.checked);
+function save(view,fail){return new Promise((ok,no)=>setTimeout(()=>fail?no():ok(view),700))}
+submit.onclick=async()=>{
+ if(submit.disabled)return;
+ const fail=el('fail').checked;el('fail').checked=false;submit.disabled=true;submit.textContent='保存中…';el('status').textContent='正在保存所选视图';
+ try{saved=await save(el('selection').textContent,fail);el('status').textContent='✓ 已保存 '+saved;submit.textContent='保存视图'}
+ catch{el('status').textContent='保存失败，请重试。'+(saved?'上次保存为 '+saved:'');submit.textContent='重试保存'}
+ finally{submit.disabled=false}
+}
+</script></html>

@@ -6,6 +6,9 @@
 
 ## 设计内核
 
+- **官方规范与自动验收** 按产品选择主体系，生成项目 DESIGN.md 和 CSS 变量，在多种宽度下检查布局并截图。[选型和运行方法](skills/visual-design/references/system-guide.md)
+- **微交互** 从 DawnUI 研究中提取状态反馈与实测方法，附独立编写的[交互示例](skills/visual-design/assets/micro-lab.html)，不包含上游组件源码。
+
 - **unslop** 负责已有界面的诊断、分层改稿与可选迭代短片。[改稿流程](skills/visual-design/references/unslop.md)
 - **Impeccable：反模板审查。** 在预览前检查无依据的紫蓝渐变、毛玻璃、重复卡片和空洞指标布局，先修正结构与内容，再决定表现。明确选定的品牌风格或 Liquid Glass 保留并验证。本包整合设计规则，不捆绑其可执行检测器或自动开启 hook。
 - **awesome-design-md：视觉蓝图。** 随包提供 84 份固定版本的社区品牌分析，离线按需选择，映射为项目自己的设计变量和组件规范。它们是参考分析，不能称为大厂官方规范。
