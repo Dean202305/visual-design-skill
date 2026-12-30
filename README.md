@@ -6,6 +6,8 @@
 
 ## 设计内核
 
+- **视觉选型与动效验收** 提供 [20 个项目的场景选型](skills/visual-design/references/studio.md)、五类配色和[分帧实测脚本与示例](skills/visual-design/references/continuity.md)。按任务选用方法，新增索引不捆绑第三方仓库。
+
 - **官方规范与自动验收** 按产品选择主体系，生成项目 DESIGN.md 和 CSS 变量，在多种宽度下检查布局并截图。[选型和运行方法](skills/visual-design/references/system-guide.md)
 - **微交互** 从 DawnUI 研究中提取状态反馈与实测方法，附独立编写的[交互示例](skills/visual-design/assets/micro-lab.html)，不包含上游组件源码。
 
